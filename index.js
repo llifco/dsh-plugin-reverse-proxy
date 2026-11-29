@@ -64,6 +64,8 @@ import {
   validateKey,
   validatePort,
 } from './lan-access.js'
+import { adbConnectOnly, adbDisconnect, adbForget, adbLog, adbLogAdd, adbPair, adbPairOnly, adbStatus, setAdbEnabled } from './adb-link.js'
+import { discoverAdb } from './mdns-adb.js'
 
 const HOP_BY_HOP = new Set([
   'connection', 'proxy-connection', 'keep-alive', 'te', 'trailer',
@@ -662,6 +664,192 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     },
   }
 
+  /** 手机 ADB：状态（有没有装 adb、连没连上、连的是哪台）。 */
+  const routeAdb = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb',
+    handler: async (req, res) => {
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { ok: false, error: '只支持 GET' })
+        return
+      }
+      try {
+        sendJson(res, 200, await adbStatus())
+      } catch (e) {
+        sendJson(res, 500, { ok: false, error: e.message })
+      }
+    },
+  }
+
+  /** 手机 ADB 总开关：关掉只是不再主动配对，已经连上的机器不受影响。 */
+  const routeAdbEnabled = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/enabled',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      let body
+      try {
+        body = await readBody(req)
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+        return
+      }
+      if (typeof body.enabled !== 'boolean') {
+        sendJson(res, 400, { ok: false, error: 'enabled 必须是 true 或 false' })
+        return
+      }
+      try {
+        setAdbEnabled(body.enabled, 'settings')
+        log('info', '手机 ADB 开关：' + (body.enabled ? '开' : '关'))
+        sendJson(res, 200, { ...(await adbStatus()), ok: true })
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+      }
+    },
+  }
+
+  /** mDNS 自动发现：手机开着无线调试时会广播配对/连接两条服务，这里自己发 mDNS 查询找出来。 */
+  const routeAdbDiscover = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/discover',
+    handler: async (req, res) => {
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { ok: false, error: '只支持 GET' })
+        return
+      }
+      try {
+        const current = await adbStatus()
+        const targets = current.ip ? [current.ip] : []
+        const found = await discoverAdb({ attempts: 4, interval: 800, timeout: 1200, targets })
+        log('info', '手机 ADB 自动发现：' + found.count + ' 台（配对 ' + found.pairing.length + ' / 连接 ' + found.connect.length + '）')
+        adbLogAdd({ kind: 'discover', count: found.count, ips: (found.devices || []).map((d) => d.ip) })
+        sendJson(res, 200, { ...found, ...(await adbStatus()), ok: true, discovered: found })
+      } catch (e) {
+        sendJson(res, 200, { ok: false, error: '自动发现失败', detail: e.message })
+      }
+    },
+  }
+
+  /** 第一步配对：手机 IP + 配对端口 + 6 位配对码。只配对不连接，后面单独填连接端口。 */
+  const routeAdbPair = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/pair',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      let body
+      try {
+        body = await readBody(req)
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+        return
+      }
+      try {
+        const result = await adbPairOnly(body.ip, body.port, body.code)
+        if (result.ok !== true) {
+          log('warn', '手机 ADB 配对失败：' + String(result.detail || result.error || '').slice(0, 200))
+          sendJson(res, 200, {
+            ok: false,
+            error: '连接失败，请检查输入信息是否正确',
+            detail: result.detail || '',
+            hint: result.hint || (result.error === 'PairFailed' || result.error === 'ConnectFailed' ? '' : result.error),
+          })
+          return
+        }
+        log('info', '手机 ADB 已连接：' + result.serial)
+        sendJson(res, 200, { ...(await adbStatus()), ok: true, serial: result.serial, model: result.model })
+      } catch (e) {
+        sendJson(res, 200, { ok: false, error: '连接失败，请检查输入信息是否正确', detail: e.message })
+      }
+    },
+  }
+
+  /** 只连接：手机已经配对过、或者想重连，直接给连接端口就行，不需要配对码。 */
+  const routeAdbConnect = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/connect',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      let body
+      try {
+        body = await readBody(req)
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+        return
+      }
+      try {
+        const result = await adbConnectOnly(body.ip, body.port)
+        if (result.ok !== true) {
+          sendJson(res, 200, { ok: false, error: '连接失败，请检查输入信息是否正确', detail: result.detail || '', hint: result.hint || result.error || '' })
+          return
+        }
+        log('info', '手机 ADB 已连接（免配对）：' + result.serial)
+        sendJson(res, 200, { ...(await adbStatus()), ok: true, serial: result.serial, model: result.model })
+      } catch (e) {
+        sendJson(res, 200, { ok: false, error: '连接失败，请检查输入信息是否正确', detail: e.message })
+      }
+    },
+  }
+
+  /** 连接日志：最近若干条配对/连接/探测记录，出问题时看这个。 */
+  const routeAdbLog = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/log',
+    handler: async (req, res) => {
+      if (req.method !== 'GET') {
+        sendJson(res, 405, { ok: false, error: '只支持 GET' })
+        return
+      }
+      sendJson(res, 200, { ok: true, entries: adbLog(80) })
+    },
+  }
+
+  /** 忘掉这台手机：断开 + 清掉配对记录，界面上的「已配对」和 IP 一起清空。 */
+  const routeAdbForget = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/forget',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      try {
+        const result = await adbForget()
+        log('info', '手机 ADB 记录已移除：' + (result.ip || '（本来就没记录）'))
+        sendJson(res, 200, { ...(await adbStatus()), ok: true, forgot: result.forgot })
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+      }
+    },
+  }
+
+  /** 断开手机：只断这台 IP。 */
+  const routeAdbDisconnect = {
+    kind: 'exact',
+    path: '/reproxy-lan/adb/disconnect',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      try {
+        const result = await adbDisconnect()
+        log('info', '手机 ADB 断开：' + (result.disconnected ? '已断开' : '没在连'))
+        sendJson(res, 200, { ...(await adbStatus()), ok: true, disconnected: result.disconnected })
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+      }
+    },
+  }
+
   /** 赞助作者：直接把 assets/sponsor.jpg 吐出去（点按钮弹窗里显示这张图）。 */
   const SPONSOR_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assets', 'sponsor.jpg')
   const routeSponsor = {
@@ -937,6 +1125,14 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     ctx.effect(() => webServer.register(routeClear))
     ctx.effect(() => webServer.register(routeScanLog))
     ctx.effect(() => webServer.register(routeSponsor))
+    ctx.effect(() => webServer.register(routeAdb))
+    ctx.effect(() => webServer.register(routeAdbEnabled))
+    ctx.effect(() => webServer.register(routeAdbDiscover))
+    ctx.effect(() => webServer.register(routeAdbPair))
+    ctx.effect(() => webServer.register(routeAdbConnect))
+    ctx.effect(() => webServer.register(routeAdbDisconnect))
+    ctx.effect(() => webServer.register(routeAdbForget))
+    ctx.effect(() => webServer.register(routeAdbLog))
     ctx.effect(() => webServer.register(routeKey))
     ctx.effect(() => webServer.register(routeForwards))
     ctx.effect(() => webServer.register(routeForwardsEnabled))
