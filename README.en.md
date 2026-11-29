@@ -35,18 +35,10 @@ confirm — your phone can connect.
 ## What it looks like
 
 **Settings → LAN access** (0.9.0, one page; off by default, flipping it asks for confirmation first).
-Master switch with a **Contact the author** button, IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy) and the access-IP blacklist:
+Master switch with a **Contact the author** button, IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy), the access-IP blacklist, and **phone over ADB (🧪 experimental)** — pair, connect, then your AI can drive the phone.
 
 <p align="center">
-  <img src="assets/settings-lan-access.jpg" width="560" alt="Settings · LAN access (main switch / IPv6 / port / public access + key)">
-</p>
-
-<p align="center">
-  <img src="assets/settings-forward.jpg" width="560" alt="Settings · Extra port forwarding (port input / switch / added ports)">
-</p>
-
-<p align="center">
-  <img src="assets/settings-addresses.jpg" width="560" alt="Settings · External addresses and access IPs">
+  <img src="assets/settings-panel.jpg" width="560" alt="Settings · LAN access (main switch / author + sponsor / IPv6 / phone over ADB (experimental))">
   <img src="assets/settings-scan.jpg" width="560" alt="Settings · device flagged 攻击行为 and blacklisted">
 </p>
 
@@ -65,7 +57,7 @@ No GUI around? The same switch works from a terminal (`yes` is required) — see
 </p>
 ---
 
-## Eight capabilities
+## Nine capabilities
 
 > Since 0.3.5: the settings switch is purple, and the **listening port** is editable
 > (default 8080, applied on save, kept across restarts).
@@ -277,6 +269,41 @@ reproxy-lan reset      # shows what will be restored, then asks you to type yes
 
 Or `/lan reset` in chat, confirmed with `/lan reset yes`. Reset turns LAN access off, port back to 8080,
 blacklist off and clears the list — devices currently connected over 8080 drop immediately, by design.
+
+### 8. Phone over ADB (🧪 experimental)
+
+> 🧪 **Experimental**: it works, but it is still being polished. Android rotates the wireless-debugging port every time you toggle it; the plugin finds it over mDNS, and lets you type it in when discovery fails.
+
+Turn on **Settings → LAN access → Connect phone ADB** and the AI can drive that phone: screenshots, taps, swipes, typing, key events, launching apps, pushing files, reading battery and the foreground app.
+
+**On the phone (Android 11+)**
+
+1. Settings → About phone → tap *Build number* 7 times to unlock **Developer options**;
+2. Enable **USB debugging** and **Wireless debugging**;
+3. Tap *Wireless debugging → Pair device with pairing code*: the dialog shows a **6-digit code** and a **pairing IP:port**;
+4. Keep that dialog open — closing it rotates the pairing port and pairing will fail.
+
+**In the plugin**
+
+1. **① Pair**: click **Auto-discover** (or type the IP and pairing port yourself), enter the 6-digit code, hit **Pair**;
+2. **② Connect**: on the phone's *Wireless debugging* screen copy the port from `IP address & Port` (e.g. `10.0.0.235:45665` → `45665`) into **Connect port** — it is **not** the pairing port — then click **Connect** or press Enter;
+3. Once connected a green **已连接 · <IP>** chip appears next to the button; **移除** disconnects and clears the record. **One phone at a time** — entering another IP reports a conflict.
+
+**How it fits with everything else**
+
+- The phone is just another device: blacklist / whitelist / scan guard still apply to its web requests;
+- Every step is logged to `~/.dsh/plugin-reverse-proxy/adb.log`;
+- Toggling wireless debugging off requires pairing again (the code changes every time).
+
+**When it fails, the panel tells you which part failed**
+
+| Message | Meaning |
+|---|---|
+| Host unreachable | The phone changed IP, or it is not on the same Wi-Fi |
+| Port not listening | The debugging port rotated — reopen wireless debugging or auto-discover |
+| Connect timeout | Router isolation, or the phone went to sleep and dropped debugging |
+
+Typical case: a rooted daily-driver refuses to pair while a stock phone connects instantly — root managers / security suites often intercept ADB pairing. Allow it there, or use the other phone.
 
 ### 9. Scan guard (off by default, auto-blocking)
 
