@@ -104,6 +104,21 @@ reproxy-lan port 9000  # change the listening port (1024-65535; 3080 is DSH's ow
 
 or **Settings → 局域网访问 (LAN access)** → flip the switch → confirm the warning dialog.
 
+#### Don't feel like typing commands? Run `reproxy-menu`
+
+```bash
+reproxy-menu          # interactive menu: type a number and press Enter; 0 exits
+reproxy-menu status   # print the current state and exit
+```
+
+The first line is always the safety warning; every item spells out what it changes and who it
+affects, and the wording follows the current state ("turn off blacklist" while it is on,
+"turn on" while it is off). Anything that can cut other people off — LAN off, whitelist mode,
+public access, IPv6, port change, reset — asks for `yes` first; the rest applies immediately.
+It reads and writes the same state file as Settings, `/lan` and `reproxy-lan`. Alias: `reproxy`.
+
+![reproxy-menu interactive menu](assets/lan-access-menu.jpg)
+
 #### Command reference (slash commands and terminal line up one-to-one)
 
 | What you want | In chat | Over SSH |
