@@ -4,6 +4,17 @@
 
 ---
 
+## 1.1.1（2026-12-13）
+
+### 更新内容
+
+- 🧩 **适配 DSH 0.2.2-rc.4 / rc.5**：`cordis.patch.yml` 里「免 Token 登录」的兼容性门控（carrier-neutral-v4）新增 `0.2.2-rc.4`、`0.2.2-rc.5` 两组运行时/连接版本对。
+  - 原门控只认 `0.2.2-rc.3`，升级到 rc.4/rc.5 后会静默回落到官方 Connection（免登录失效，但不会报错、也不会挡住后台）。
+  - 已核对：`@deepseek-ai/dsh-client-connection` 的 `lib/index.js` 在 rc.3 与 rc.5 之间逐字节相同，`@deepseek-ai/dsh-web-app` 亦无代码差异，同一补丁直接适用，无需改 vendor 代码。
+  - rc.3 仍然兼容（版本对保留在列表里）。
+
+---
+
 ## 1.1.0（2026-12-02）
 
 ### 更新内容
