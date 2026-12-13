@@ -4,6 +4,18 @@
 
 ---
 
+## 1.1.2（2026-12-13）
+
+### 更新内容
+
+- 📦 新增 `test/pack-smoke.mjs`（并入 `npm test`）：发布前检查入口真正 `import` 的本地文件是否都在 npm 包的 `files` 里。
+
+### 修复内容
+
+- 🩹 **修复 npm 包缺少 `adb-link.js` / `mdns-adb.js`**（Issue #1）：`package.json` 的 `files` 漏列这两个文件，从 npm 安装后插件加载 `index.js` 会因找不到模块而失败。已补进 `files` 清单。
+
+---
+
 ## 1.1.1（2026-12-13）
 
 ### 更新内容
