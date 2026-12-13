@@ -12,6 +12,8 @@ export const COMPATIBILITY_PROFILES = [
         id: 'carrier-neutral-v4',
         pairs: [
             { runtime: '0.2.2-rc.3', connection: '0.2.2-rc.3' },
+            { runtime: '0.2.2-rc.4', connection: '0.2.2-rc.4' },
+            { runtime: '0.2.2-rc.5', connection: '0.2.2-rc.5' },
         ],
         hostAdapter: 'carrier-neutral-021',
         clientVariant: 'rc21',

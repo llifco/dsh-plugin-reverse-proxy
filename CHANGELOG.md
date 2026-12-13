@@ -8,10 +8,14 @@
 
 ### 更新内容
 
-- 🧩 **适配 DSH 0.2.2-rc.4 / rc.5**：`cordis.patch.yml` 里「免 Token 登录」的兼容性门控（carrier-neutral-v4）新增 `0.2.2-rc.4`、`0.2.2-rc.5` 两组运行时/连接版本对。
-  - 原门控只认 `0.2.2-rc.3`，升级到 rc.4/rc.5 后会静默回落到官方 Connection（免登录失效，但不会报错、也不会挡住后台）。
-  - 已核对：`@deepseek-ai/dsh-client-connection` 的 `lib/index.js` 在 rc.3 与 rc.5 之间逐字节相同，`@deepseek-ai/dsh-web-app` 亦无代码差异，同一补丁直接适用，无需改 vendor 代码。
-  - rc.3 仍然兼容（版本对保留在列表里）。
+- 🧩 **适配 DSH 0.2.2-rc.4 / rc.5**：「免 Token 登录」的兼容性版本对新增 `0.2.2-rc.4`、`0.2.2-rc.5`，rc.3 继续保留。
+  - 已核对：`@deepseek-ai/dsh-client-connection` 的 `lib/index.js` 在 rc.3 与 rc.5 之间逐字节相同，`@deepseek-ai/dsh-web-app` 亦无代码差异，同一套补丁直接适用，无需改 vendor 代码。
+- 🧪 新增 `test/gate-smoke.mjs`（`npm test`）：发布前校验「`cordis.patch.yml` 的门控版本对」与「运行时白名单 `vendor/skip/compatibility.js`」完全一致。
+
+### 修复内容
+
+- 🩹 **1.1.0 在 rc.4/rc.5 上会静默失效**：门控只认 rc.3，升级到 rc.4/rc.5 后不报错，但免 Token 登录不生效。
+- 🩹 **只补门控、漏补运行时白名单会导致 DSH 启动失败**：兼容性表有两份——`cordis.patch.yml`（Loader 门控）和 `vendor/skip/compatibility.js`（运行时 `assertGateBackstop` 兜底）。1.1.1 开发过程中只改了前者，插件在 rc.5 上启动时直接抛 `gate anchors ... do not resolve to one active compatibility profile`，DSH 无法启动。本版两处同步补齐，并用 `npm test` 防止再次只改一半。
 
 ---
 
