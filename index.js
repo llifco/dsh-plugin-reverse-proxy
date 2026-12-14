@@ -55,6 +55,7 @@ import {
   setAccessKey,
   setBlacklistEnabled,
   setForwardsEnabled,
+  setHttps,
   setIpv6,
   setLanAccess,
   setPublicAccess,
@@ -66,6 +67,29 @@ import {
 } from './lan-access.js'
 import { adbConnectOnly, adbDisconnect, adbForget, adbLog, adbLogAdd, adbPair, adbPairOnly, adbStatus, setAdbEnabled } from './adb-link.js'
 import { discoverAdb } from './mdns-adb.js'
+import { generateCert, hasCert as tlsHasCert, loadCredentials } from './tls.js'
+
+/** 当前是否以 HTTPS 提供服务：开关开着、总开关开着、证书真的读得出来。 */
+const httpsActive = () => {
+  try {
+    const st = getLanState()
+    return st.lanAccess === true && st.https === true && loadCredentials() !== null
+  } catch {
+    return false
+  }
+}
+
+/** 生成自签证书时额外塞进 SAN 的地址（内网/公网 IPv4、IPv6），拿不到就只带本机。 */
+const collectCertExtras = () => {
+  try {
+    const picked = collectAddresses()
+    return [...picked.lan4, ...picked.lan6, ...picked.wan6]
+      .map((row) => (row && row.address) || '')
+      .filter((addr) => addr !== '')
+  } catch {
+    return []
+  }
+}
 
 const HOP_BY_HOP = new Set([
   'connection', 'proxy-connection', 'keep-alive', 'te', 'trailer',
@@ -111,7 +135,7 @@ function upstreamHeaders(req, cfg, extra = {}) {
   if (remote) out['x-real-ip'] = remote
   const prior = req.headers['x-forwarded-for']
   out['x-forwarded-for'] = prior ? prior + ', ' + remote : remote
-  out['x-forwarded-proto'] = 'http'
+  out['x-forwarded-proto'] = req.socket && req.socket.encrypted ? 'https' : 'http'
   return { ...out, ...extra }
 }
 
@@ -310,6 +334,15 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     })
     req.on('error', reject)
   })
+
+  /** 生成自签证书；正开着 HTTPS 时顺手重建监听，让新证书立刻生效。 */
+  const doGenerateCert = () => {
+    const info = generateCert(collectCertExtras())
+    if (httpsActive() && typeof extra.reloadTls === 'function') {
+      try { extra.reloadTls() } catch { /* 重建失败不影响证书本身 */ }
+    }
+    return info
+  }
 
   const routeStatus = {
     kind: 'exact',
@@ -910,6 +943,55 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     },
   }
 
+  /** HTTPS 开关：开着且证书在，监听就改成 TLS；关掉退回 HTTP。 */
+  const routeHttps = {
+    kind: 'exact',
+    path: '/reproxy-lan/https',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      let body
+      try {
+        body = await readBody(req)
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+        return
+      }
+      if (typeof body.enabled !== 'boolean') {
+        sendJson(res, 400, { ok: false, error: 'enabled 必须是布尔值' })
+        return
+      }
+      try {
+        setHttps(body.enabled, 'settings')
+        log(body.enabled ? 'warn' : 'info', '设置页把 HTTPS 访问' + (body.enabled ? '打开' : '关掉'))
+        sendJson(res, 200, describeLanState())
+      } catch (e) {
+        sendJson(res, 400, { ok: false, error: e.message })
+      }
+    },
+  }
+
+  /** 点击「生成自签证书」：跑一遍 bin/gen-cert.sh（openssl，带当前网卡 IP 的 SAN）。 */
+  const routeCert = {
+    kind: 'exact',
+    path: '/reproxy-lan/https/cert',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      try {
+        const info = doGenerateCert()
+        log('info', '设置页生成自签证书：' + info.subject + '，有效期至 ' + info.validTo)
+        sendJson(res, 200, { ...describeLanState(), ok: true })
+      } catch (e) {
+        sendJson(res, 500, { ok: false, error: e.message })
+      }
+    },
+  }
+
 /** 列出这台机器对外的可访问地址（内网/公网、IPv4/IPv6），端口用实时值。 */
   const routeAddresses = {
     kind: 'exact',
@@ -922,7 +1004,9 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
       const st = getLanState()
       const port = effectivePort()
       const key = st.publicAccess === true && typeof st.accessKey === 'string' ? st.accessKey : ''
-      const base = (host, isV6) => 'http://' + (isV6 ? '[' + host + ']' : host) + ':' + port
+      const httpsOn = httpsActive()
+      const proto = httpsOn ? 'https' : 'http'
+      const base = (host, isV6) => proto + '://' + (isV6 ? '[' + host + ']' : host) + ':' + port
       const picked = collectAddresses()
       const lan4 = picked.lan4[0]
       const lan6 = picked.lan6[0]
@@ -965,7 +1049,7 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
         rows.push({
           id: 'fwd-' + fwdPort,
           label: '插件端口 ' + fwdPort,
-          url: fwdOn && lan4 ? 'http://' + lan4.address + ':' + fwdPort + '/' : '',
+          url: fwdOn && lan4 ? proto + '://' + lan4.address + ':' + fwdPort + '/' : '',
           hint,
           forward: true,
           port: fwdPort,
@@ -975,7 +1059,7 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
         rows.push({ id: 'fwd-none', label: '插件端口', url: '', hint: '还没添加额外端口。在上面的「额外端口转发」里填端口并「添加」，这里就会跟着多出一行（最多 12 行）。' })
       }
 
-      sendJson(res, 200, { ok: true, port, ipv6: st.ipv6 === true, publicAccess: st.publicAccess === true, forwards: fwdList, forwardsEnabled: st.forwardsEnabled === true, rows })
+      sendJson(res, 200, { ok: true, port, ipv6: st.ipv6 === true, https: httpsOn, publicAccess: st.publicAccess === true, forwards: fwdList, forwardsEnabled: st.forwardsEnabled === true, rows })
     },
   }
 
@@ -1137,6 +1221,8 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     ctx.effect(() => webServer.register(routeForwards))
     ctx.effect(() => webServer.register(routeForwardsEnabled))
     ctx.effect(() => webServer.register(routeAddresses))
+    ctx.effect(() => webServer.register(routeHttps))
+    ctx.effect(() => webServer.register(routeCert))
   } else {
     log('warn', 'webServer 不可用，设置页开关接口未注册')
   }
@@ -1163,16 +1249,22 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
       ? 'IPv6 监听：已开启（[::]:' + port + '，走 IPv6 的设备也能进）'
       : 'IPv6 监听：已关闭（只绑 IPv4）'
     const when = s.updatedAt ? '上次修改：' + s.updatedAt + '（' + (s.updatedBy || 'unknown') + '）' : '还没有改过，当前是默认值'
+    const proto = s.https === true && tlsHasCert() ? 'https' : 'http'
+    const httpsLine = s.https === true
+      ? (proto === 'https'
+        ? 'HTTPS：已开启（自签证书，访问地址用 https://）'
+        : 'HTTPS：开关开着但没有证书，暂时按 http:// 提供（先执行 /lan cert 生成证书）')
+      : 'HTTPS：已关闭（访问地址用 http://）'
     const pub = s.publicAccess
-      ? '公网访问：已开启（访问地址 http://<公网IP>:' + port + '/' + (s.accessKey || '') + '）'
+      ? '公网访问：已开启（访问地址 ' + proto + '://<公网IP>:' + port + '/' + (s.accessKey || '') + '）'
       : '公网访问：已关闭（只有局域网内设备能访问）'
-    return [head, v6Line, pub, when].join('\n')
+    return [head, v6Line, httpsLine, pub, when].join('\n')
   }
 
   ctx.effect(() => commands.register({
     name: 'lan',
     description: '查看或切换局域网/公网访问开关、端口与访问密钥',
-    input: { hint: 'yes | no | status | port <n> | ipv6 on|off | public on <key> | public off | key <key> | forward list | forward add <n> | forward del <n> | forward on|off | scan on|off | clear' },
+    input: { hint: 'yes | no | status | port <n> | ipv6 on|off | https on|off | cert | public on <key> | public off | key <key> | forward list | forward add <n> | forward del <n> | forward on|off | scan on|off | clear' },
     recordInput: true,
     handler: ({ rawInput }) => {
       const arg = String(rawInput || '').trim().toLowerCase()
@@ -1272,6 +1364,41 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
         }
         log(want ? 'warn' : 'info', '命令行把 IPv6 监听' + (want ? '打开' : '关掉'))
         return { kind: 'success', text: (want ? IPV6_WARNING_TEXT + '\n\n已开启 IPv6 监听，正在重建监听。' : 'IPv6 监听已关闭。') + '\n' + statusText() }
+      }
+      if (arg === 'cert') {
+        try {
+          const info = doGenerateCert()
+          log('warn', '命令行生成了自签证书')
+          return {
+            kind: 'success',
+            text: [
+              '自签证书已生成（CN=' + info.subject + '，有效期至 ' + info.validTo + '，还剩 ' + info.daysLeft + ' 天）。',
+              '证书文件：' + info.certFile,
+              '私钥文件：' + info.keyFile,
+              httpsActive() ? 'HTTPS 监听已用新证书重建。' : '要启用：/lan https on',
+            ].join('\n'),
+          }
+        } catch (e) {
+          return { kind: 'error', text: e.message }
+        }
+      }
+      if (arg.indexOf('https') === 0) {
+        const value = arg.slice(5).trim().toLowerCase()
+        if (value === '') {
+          return { kind: 'success', text: (getLanState().https ? 'HTTPS：已开启' : 'HTTPS：已关闭') + '\n\n用法：/lan https on 开启、/lan https off 关闭、/lan cert 生成自签证书' }
+        }
+        if (value !== 'on' && value !== 'off') return { kind: 'error', text: '用法：/lan https on | off' }
+        const want = value === 'on'
+        if (want === (getLanState().https === true)) {
+          return { kind: 'success', text: '已经是' + (want ? '开启' : '关闭') + '状态了。\n' + statusText() }
+        }
+        try {
+          setHttps(want, 'command')
+        } catch (e) {
+          return { kind: 'error', text: e.message }
+        }
+        log(want ? 'warn' : 'info', '命令行把 HTTPS 访问' + (want ? '打开' : '关掉'))
+        return { kind: 'success', text: (want ? 'HTTPS 已开启：监听正在重建，访问地址改成了 https://。' : 'HTTPS 已关闭：访问地址退回 http://。') + '\n' + statusText() }
       }
       if (arg === 'forward' || arg === 'forward list' || arg === 'fwd') {
         const st = getLanState()
@@ -1816,6 +1943,33 @@ function applyProxy(ctx, config) {
     }, 400)
   }
 
+  /**
+   * 按当前状态建监听：HTTPS 开着且有证书 → TLS 监听（访问地址就是 https://）；
+   * 否则退回 HTTP。证书读不出来时打一行日志继续按 HTTP 起，别让整个反代趴下。
+   */
+  const createProxyServer = (handler) => {
+    const opts = { requestTimeout: 0, headersTimeout: 0, keepAliveTimeout: 65000 }
+    if (httpsActive()) {
+      const creds = loadCredentials()
+      if (creds) {
+        try {
+          return https.createServer({ ...opts, ...creds }, handler)
+        } catch (e) {
+          log('error', 'HTTPS 监听创建失败，退回 HTTP：' + (e && e.message))
+        }
+      } else {
+        log('warn', 'HTTPS 开关开着但证书读不出来，暂时按 HTTP 监听（重新生成证书后再试）')
+      }
+    }
+    return http.createServer(opts, handler)
+  }
+
+  /** 换证书 / 切 HTTPS：主监听和额外端口转发一起重建，立刻切到新协议。 */
+  const restartTls = () => {
+    for (const port of [...forwardServers.keys()]) closeForward(port)
+    rebind()
+  }
+
   // 额外端口转发走「同端口路径」：/@18787/xxx → 127.0.0.1:18787/xxx
   // 为什么不另开一个监听：上游已经占着 127.0.0.1:18787，再 bind 0.0.0.0:18787 必然 EADDRINUSE。
   const forwardTarget = (req) => {
@@ -2051,7 +2205,7 @@ function applyProxy(ctx, config) {
       return
     }
     for (const h of hosts) {
-      const server = http.createServer({ requestTimeout: 0, headersTimeout: 0, keepAliveTimeout: 65000 }, handleRequest)
+      const server = createProxyServer(handleRequest)
       server.timeout = 0
       server.setTimeout(0)
       server.on('upgrade', handleUpgrade)
@@ -2067,7 +2221,7 @@ function applyProxy(ctx, config) {
         log('error', '额外端口监听失败 ' + h + ':' + port + ' — ' + (err && err.message))
       })
       server.listen(port, h, () => {
-        log('info', '额外端口已放出 ' + h + ':' + port + ' → 127.0.0.1:' + port)
+        log('info', '额外端口已放出 ' + (httpsActive() ? 'https' : 'http') + '://' + h + ':' + port + ' → 127.0.0.1:' + port)
       })
       entry.list.push(server)
     }
@@ -2093,11 +2247,7 @@ function applyProxy(ctx, config) {
   }
 
   const start = (host) => {
-    const server = http.createServer({
-      requestTimeout: 0,
-      headersTimeout: 0,
-      keepAliveTimeout: 65000,
-    }, onRequest)
+    const server = createProxyServer(onRequest)
     server.timeout = 0
     server.setTimeout(0)
     server.on('upgrade', onUpgrade)
@@ -2121,7 +2271,7 @@ function applyProxy(ctx, config) {
       ? [{ port: cfg.listenPort, host, ipv6Only: true }]
       : [cfg.listenPort, host]
     server.listen(...listenArgs, () => {
-      log('info', '反代已监听 ' + host + ':' + cfg.listenPort + ' → ' + cfg.upstreamHost + ':' + cfg.upstreamPort)
+      log('info', '反代已监听 ' + (httpsActive() ? 'https' : 'http') + '://' + host + ':' + cfg.listenPort + ' → ' + cfg.upstreamHost + ':' + cfg.upstreamPort)
     })
     servers.push(server)
     return server
@@ -2131,6 +2281,7 @@ function applyProxy(ctx, config) {
   let appliedHost = ''
   let appliedPort = 0
   let appliedV6 = null
+  let appliedHttps = false
 
   const startHosts = () => {
     // 端口可能在运行期被改过：每次重建监听都从状态文件取一次
@@ -2140,6 +2291,7 @@ function applyProxy(ctx, config) {
     appliedHost = host
     appliedPort = cfg.listenPort
     appliedV6 = wantV6
+    appliedHttps = httpsActive()
     start(host)
     // IPv6 用 ipv6Only，否则 Linux 双栈会把 0.0.0.0 占的端口算作冲突
     if (wantV6 && host === '0.0.0.0') {
@@ -2166,7 +2318,14 @@ function applyProxy(ctx, config) {
       const host = effectiveListenHost()
       const port = effectivePort()
       const v6 = getLanState().ipv6 === true
-      if (host !== appliedHost || port !== appliedPort || v6 !== appliedV6) rebind()
+      const httpsOn = httpsActive()
+      if (host !== appliedHost || port !== appliedPort || v6 !== appliedV6 || httpsOn !== appliedHttps) {
+        // 协议切了：额外端口转发也得跟着换（HTTP↔HTTPS），先关掉，下面 syncForwards 会按新协议重建
+        if (httpsOn !== appliedHttps) {
+          for (const port of [...forwardServers.keys()]) closeForward(port)
+        }
+        rebind()
+      }
       // 额外端口列表/开关变了：只调整那几个转发监听，不动主监听
       syncForwards()
     })
@@ -2175,6 +2334,7 @@ function applyProxy(ctx, config) {
   try {
     registerLanControl(ctx, cfg, log, {
       listClients,
+      reloadTls: restartTls,
       scanHits: () => scanHits,
       clearSeen: () => {
         const before = seenClients.size

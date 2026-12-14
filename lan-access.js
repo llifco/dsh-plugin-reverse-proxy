@@ -13,6 +13,7 @@ import fs from 'node:fs'
 import net from 'node:net'
 import os from 'node:os'
 import path from 'node:path'
+import { hasCert, readCertInfo } from './tls.js'
 
 const DSH_HOME = (() => {
   const fromEnv = process.env.DSH_HOME
@@ -123,6 +124,7 @@ const DEFAULT_STATE = {
   forwards: [],
   accessKey: '',
   ipv6: false,
+  https: false,
   updatedAt: null,
   updatedBy: null,
 }
@@ -186,6 +188,8 @@ const readState = () => {
       accessKey: key.ok ? key.key : '',
       // IPv6 只有总开关开着时才有意义：总开关关着，端口只绑 127.0.0.1
       ipv6: raw?.ipv6 === true && raw?.lanAccess === true,
+      // HTTPS 同理：总开关关着时只监听 127.0.0.1，开着也没意义
+      https: raw?.https === true && raw?.lanAccess === true,
       forwardsEnabled: raw?.forwardsEnabled === true,
       forwards: sanitizeForwards(raw?.forwards),
       updatedAt: typeof raw?.updatedAt === 'string' ? raw.updatedAt : null,
@@ -265,7 +269,7 @@ export const onLanChange = (listener) => {
  * 关掉总开关时顺带把公网访问也关掉——端口都不朝外听了，留着公网开关只会让人误会。
  */
 export const setLanAccess = (enabled, by = 'unknown') => (
-  enabled === true ? commit({ lanAccess: true }, by) : commit({ lanAccess: false, publicAccess: false, ipv6: false }, by)
+  enabled === true ? commit({ lanAccess: true }, by) : commit({ lanAccess: false, publicAccess: false, ipv6: false, https: false }, by)
 )
 
 /** 改端口：校验 → 写盘 → 通知监听者（调用方负责确认端口没被占用）。 */
@@ -476,6 +480,7 @@ export const resetConfig = (by = 'unknown') => commit({
   publicAccess: false,
   accessKey: '',
   ipv6: false,
+  https: false,
   forwardsEnabled: false,
   forwards: [],
 }, by)
@@ -486,6 +491,22 @@ export const setIpv6 = (enabled, by = 'unknown') => {
     throw new Error('请先开启「局域网访问」总开关：端口朝外监听由它管，IPv6 开关只决定要不要再绑一条 [::]。')
   }
   return commit({ ipv6: enabled === true }, by)
+}
+
+/**
+ * HTTPS 开关：打开前必须有自签证书（先点「生成自签证书」）。
+ * 打开后监听会改成 TLS（https://），地址栏要从 http 换成 https。
+ */
+export const setHttps = (enabled, by = 'unknown') => {
+  if (enabled === true) {
+    if (state.lanAccess !== true) {
+      throw new Error('请先开启「局域网访问」总开关：HTTPS 只是给朝外监听的端口加一层加密。')
+    }
+    if (!hasCert()) {
+      throw new Error('还没有自签证书：先点「生成自签证书」生成一份，再打开这个开关。')
+    }
+  }
+  return commit({ https: enabled === true }, by)
 }
 
 /** 盯住状态文件：命令行脚本 / 手动改 json 也能触发重建监听。 */
@@ -506,6 +527,7 @@ const startWatch = () => {
         && next.publicAccess === state.publicAccess
         && next.accessKey === state.accessKey
         && next.ipv6 === state.ipv6
+        && next.https === state.https
         && next.forwardsEnabled === state.forwardsEnabled
         && next.forwards.join(',') === state.forwards.join(',')
       if (same) return
@@ -542,6 +564,9 @@ export const describeLanState = (port) => {
     keyHint: current.accessKey === '' ? '' : current.accessKey.slice(0, 2) + '***' + current.accessKey.slice(-1),
     minKeyLength: MIN_KEY_LENGTH,
     ipv6: current.ipv6,
+    https: current.https === true,
+    httpsActive: current.https === true && hasCert(),
+    tls: { hasCert: hasCert(), cert: readCertInfo() },
     forwardsEnabled: current.forwardsEnabled,
     forwards: current.forwards,
     maxForwards: MAX_FORWARDS,

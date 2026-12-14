@@ -35,7 +35,7 @@ confirm — your phone can connect.
 ## What it looks like
 
 **Settings → LAN access** (0.9.0, one page; off by default, flipping it asks for confirmation first).
-Master switch with a **Contact the author** button, IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy), the access-IP blacklist, and **phone over ADB (🧪 experimental)** — pair, connect, then your AI can drive the phone.
+Master switch with a **Contact the author** button, an **HTTPS (self-signed certificate)** card right below it (generate button + switch), IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy), the access-IP blacklist, and **phone over ADB (🧪 experimental)** — pair, connect, then your AI can drive the phone.
 
 <p align="center">
   <img src="assets/settings-panel.jpg" width="560" alt="Settings · LAN access (main switch / author + sponsor / IPv6 / phone over ADB (experimental))">
@@ -127,6 +127,8 @@ It reads and writes the same state file as Settings, `/lan` and `reproxy-lan`. A
 | Enable / disable LAN access | `/lan yes` / `/lan no` | `reproxy-lan enable` / `disable` |
 | Change the port | `/lan port 9000` | `reproxy-lan port 9000` |
 | Enable / disable the IPv6 listener | `/lan ipv6 on` / `off` | `reproxy-lan ipv6 on` / `off` |
+| Generate a self-signed certificate | `/lan cert` | `reproxy-lan cert` |
+| Enable / disable HTTPS | `/lan https on` / `off` | `reproxy-lan https on` / `off` |
 | One-shot public access (random key) | `/lan public on` | `reproxy-lan public on` |
 | Public access with your own key | `/lan public on <key>` | `reproxy-lan public on <key>` |
 | Close public access only | `/lan public off` | `reproxy-lan public off` |
@@ -204,7 +206,19 @@ Right below the main switch there is an **IPv6 listener** toggle. When enabled, 
 
 Terminal: `reproxy-lan ipv6 on` / `reproxy-lan ipv6 off`; slash command: `/lan ipv6 on|off`.
 
-### 5. External addresses (one glance, ready to copy)
+### 5. HTTPS access (self-signed certificate, off by default)
+
+Right below the main switch is an **HTTPS (self-signed certificate)** card with a "Generate self-signed certificate" button and a toggle:
+
+- Click **Generate self-signed certificate**: runs the bundled `bin/gen-cert.sh` (openssl, RSA 2048, 825 days). The SAN includes the hostname, loopback, and every network interface IP; files land in `<DSH_HOME>/plugin-reverse-proxy/tls/{cert,key}.pem`.
+- Turn the **toggle** on: listeners switch to TLS and **the status line and external addresses change from `http://` to `https://` automatically**. Generating a new certificate while HTTPS is on rebuilds the listeners immediately.
+- The toggle requires a certificate first (400 otherwise) and depends on the LAN access master switch; turning the master switch off also turns HTTPS off.
+- Browsers will warn that the self-signed certificate is untrusted — click "Advanced → Continue". Recommended for public access; not needed on LAN.
+- If the certificate is missing or broken, the proxy falls back to HTTP and logs a line instead of taking the host down.
+
+Terminal: `reproxy-lan cert`, `reproxy-lan https on|off`. Slash commands: `/lan cert`, `/lan https on|off`.
+
+### 6. External addresses (one glance, ready to copy)
 
 Below "Public access" there is an **External addresses** card that works out how this machine can be reached right now:
 
@@ -214,7 +228,7 @@ Below "Public access" there is an **External addresses** card that works out how
 - Only real interfaces are listed: `lo`, docker, veth, bridges, tun/tap, WireGuard, Tailscale and container subnets are skipped, and the IPv6 row picks the address with the **longest lifetime**.
 - A **Copy** button sits on each row; if copying does nothing on a phone, long-press the address — the card says so too.
 
-### 6. Extra port forwarding (off by default)
+### 7. Extra port forwarding (off by default)
 
 Plenty of add-ons only listen on `127.0.0.1` — their own little panel, a debug page, some
 other web tool — so neither the LAN nor the internet can reach them. Drop the port into
@@ -242,7 +256,7 @@ The master switch card also carries a **Contact the author** button (QQ group 10
 /lan forward on         enable forwarding (LAN switch must be on)
 ```
 
-### 7. Blacklist and whitelist (off by default)
+### 8. Blacklist and whitelist (off by default)
 
 - Lists every device that recently hit the port; each row is three lines:
   - tiny grey `MAC 00:0e:c6:8e:bd:84` (only for IPv4 devices on the same L2 segment; otherwise
@@ -285,7 +299,7 @@ reproxy-lan reset      # shows what will be restored, then asks you to type yes
 Or `/lan reset` in chat, confirmed with `/lan reset yes`. Reset turns LAN access off, port back to 8080,
 blacklist off and clears the list — devices currently connected over 8080 drop immediately, by design.
 
-### 8. Phone over ADB (🧪 experimental)
+### 9. Phone over ADB (🧪 experimental)
 
 > 🧪 **Experimental**: it works, but it is still being polished. Android rotates the wireless-debugging port every time you toggle it; the plugin finds it over mDNS, and lets you type it in when discovery fails.
 
@@ -320,7 +334,7 @@ Turn on **Settings → LAN access → Connect phone ADB** and the AI can drive t
 
 Typical case: a rooted daily-driver refuses to pair while a stock phone connects instantly — root managers / security suites often intercept ADB pairing. Allow it there, or use the other phone.
 
-### 9. Scan guard (off by default, auto-blocking)
+### 10. Scan guard (off by default, auto-blocking)
 
 With the *Scan guard* switch on, any of the following puts the source IP on the blacklist (403) and tags it 攻击行为:
 
@@ -348,7 +362,7 @@ The same line is written to the log: `journalctl -u dsh --no-pager | grep 防扫
 - The reason is logged: `[reproxy-lan] 疑似扫描：<ip> — <reason>`.
 - It stops cheap scanning/probing, **not DDoS**. For real public exposure put HTTPS or Cloudflare in front.
 
-### 10. Token-free login (version-gated)
+### 11. Token-free login (version-gated)
 
 Replaces the official `@deepseek-ai/dsh-client-connection` provider and skips BrowserAuth.
 

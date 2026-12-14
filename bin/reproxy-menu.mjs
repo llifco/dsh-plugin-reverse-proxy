@@ -24,6 +24,9 @@ const DSH_HOME = (() => {
   return path.join(os.homedir(), '.dsh')
 })()
 const STATE_FILE = path.join(DSH_HOME, 'plugin-reverse-proxy', 'lan-access.json')
+const CERT_FILE = path.join(path.dirname(STATE_FILE), 'tls', 'cert.pem')
+const KEY_FILE = path.join(path.dirname(STATE_FILE), 'tls', 'key.pem')
+const hasCert = () => { try { return fs.existsSync(CERT_FILE) && fs.existsSync(KEY_FILE) } catch { return false } }
 
 const DEFAULT_PORT = 8080
 const MIN_PORT = 1024
@@ -86,6 +89,7 @@ const normalize = (raw) => {
     publicAccess: raw.publicAccess === true && key !== '',
     accessKey: key,
     ipv6: raw.ipv6 === true && lanAccess,
+    https: raw.https === true && lanAccess && hasCert(),
     forwardsEnabled: raw.forwardsEnabled === true,
     forwards: sanitizeList(raw.forwards.map?.(String), MAX_FORWARDS).map(Number).filter(Number.isInteger),
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : null,
@@ -107,6 +111,7 @@ const save = (patch) => {
   next.blockedIps = sanitizeList(next.blockedIps, 200).filter((ip) => !next.whitelist.includes(ip))
   next.scanBlocked = sanitizeList(next.scanBlocked, 200).filter((ip) => next.blockedIps.includes(ip))
   next.forwards = sanitizeList(next.forwards.map?.(String), MAX_FORWARDS).map(Number).filter(Number.isInteger)
+  next.https = next.https === true && next.lanAccess === true && hasCert()
   if (!validPort(next.port)) next.port = DEFAULT_PORT
   next.updatedAt = new Date().toISOString()
   next.updatedBy = 'reproxy-menu'
@@ -178,6 +183,7 @@ const statusLine = () => {
     `防扫描 ${on(s.scanGuard)}`,
     `公网 ${on(s.publicAccess)}`,
     `IPv6 ${on(s.ipv6)}`,
+    `HTTPS ${on(s.https)}`,
     `端口 ${s.port}`,
   ].join(paint('dim', ' · '))
 }
@@ -191,6 +197,7 @@ const printStatus = () => {
   console.log(`防扫描攻击　：${s.scanGuard ? '已开启' : '已关闭'}`)
   console.log(`公网访问　　：${s.publicAccess ? `已开启（密钥 ${maskKey(s.accessKey)}）` : '已关闭'}`)
   console.log(`IPv6 监听　 ：${s.ipv6 ? '已开启' : '已关闭'}`)
+  console.log(`HTTPS 访问　：${s.https ? '已开启（自签证书，访问地址用 https://）' : (hasCert() ? '已关闭（访问地址用 http://）' : '已关闭（还没生成自签证书）')}`)
   console.log(`端口转发　　：${s.forwardsEnabled ? '已开启' : '已关闭'}${s.forwards.length ? `（${s.forwards.join(', ')}）` : '（未添加端口）'}`)
   if (s.updatedAt) console.log(paint('dim', `上次修改：${s.updatedAt}（${s.updatedBy || '未知'}）`))
   console.log(paint('dim', `状态文件：${STATE_FILE}`))
@@ -405,12 +412,12 @@ const clearSeen = async () => {
 }
 
 const resetAll = async () => {
-  console.log(paint('red', '重置会恢复默认：局域网关、端口 8080、公网关且密钥清空、IPv6 关、'))
+  console.log(paint('red', '重置会恢复默认：局域网关、端口 8080、公网关且密钥清空、IPv6 关、HTTPS 关、'))
   console.log(paint('red', '黑名单关且名单清空、白名单模式关（名单保留）。正在从外网/局域网连着的设备会立刻断开。'))
   if (!(await confirm('确定恢复默认配置吗'))) return console.log('已取消，什么都没改。')
   save({
     lanAccess: false, port: DEFAULT_PORT, blacklistEnabled: false, blockedIps: [], scanBlocked: [],
-    whitelistEnabled: false, publicAccess: false, accessKey: '', ipv6: false,
+    whitelistEnabled: false, publicAccess: false, accessKey: '', ipv6: false, https: false,
     forwardsEnabled: false,
   })
   console.log(paint('green', '✓ 已恢复默认配置'))

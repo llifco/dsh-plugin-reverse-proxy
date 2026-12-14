@@ -242,6 +242,16 @@ window.__ModuleLoader__.load({
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({ enabled, confirm: true })
 			}).then((r) => r.json());
+			const writeHttps = (enabled) => fetch('/reproxy-lan/https', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ enabled })
+			}).then((r) => r.json());
+			const writeCert = () => fetch('/reproxy-lan/https/cert', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({})
+			}).then((r) => r.json());
 			const readAddresses = () => fetch('/reproxy-lan/addresses', { headers: { accept: 'application/json' }, cache: 'no-store' }).then((r) => r.json());
 			const writeForward = (port, remove) => fetch('/reproxy-lan/forwards', {
 				method: 'POST',
@@ -313,6 +323,10 @@ window.__ModuleLoader__.load({
 				const [v6Busy, setV6Busy] = React.useState(false);
 				const [v6Msg, setV6Msg] = React.useState('');
 				const [v6Bad, setV6Bad] = React.useState(false);
+				const [httpsBusy, setHttpsBusy] = React.useState(false);
+				const [httpsMsg, setHttpsMsg] = React.useState('');
+				const [httpsBad, setHttpsBad] = React.useState(false);
+				const [certBusy, setCertBusy] = React.useState(false);
 				const [addresses, setAddresses] = React.useState([]);
 				const [fwdDraft, setFwdDraft] = React.useState('');
 				const [fwdBusy, setFwdBusy] = React.useState('');
@@ -460,6 +474,30 @@ window.__ModuleLoader__.load({
 						setAskV6(false);
 						setV6Msg(enabled ? 'IPv6 监听已开启，正在重建监听' : 'IPv6 监听已关闭');
 					}).catch((e) => { setV6Bad(true); setV6Msg(String((e && e.message) || e)); }).then(() => setV6Busy(false));
+				};
+				const applyHttps = (enabled) => {
+					setHttpsBusy(true);
+					setHttpsMsg('');
+					setHttpsBad(false);
+					writeHttps(enabled).then((body) => {
+						const stateShaped = body && typeof body.https === 'boolean';
+						if (!body || (body.ok !== true && !stateShaped)) throw new Error((body && body.error) || '保存失败');
+						setState(body);
+						setHttpsMsg(enabled ? 'HTTPS 已开启：访问地址变成了 https://，监听正在重建' : 'HTTPS 已关闭：访问地址退回 http://');
+					}).catch((e) => { setHttpsBad(true); setHttpsMsg(String((e && e.message) || e)); }).then(() => setHttpsBusy(false));
+				};
+				const genCert = () => {
+					setCertBusy(true);
+					setHttpsMsg('');
+					setHttpsBad(false);
+					writeCert().then((body) => {
+						if (!body || body.ok !== true) throw new Error((body && body.error) || '生成失败');
+						setState(body);
+						const cert = body.tls && body.tls.cert ? body.tls.cert : null;
+						setHttpsMsg(cert
+							? '自签证书已生成，有效期至 ' + (cert.validTo || '未知') + '（还剩 ' + (cert.daysLeft != null ? cert.daysLeft : '?') + ' 天）'
+							: '自签证书已生成');
+					}).catch((e) => { setHttpsBad(true); setHttpsMsg(String((e && e.message) || e)); }).then(() => setCertBusy(false));
 				};
 				const applyAdbEnabled = (enabled) => {
 					setAdbBusy(true);
@@ -758,6 +796,14 @@ window.__ModuleLoader__.load({
 				const whitelistIps = state && Array.isArray(state.whitelist) ? state.whitelist : [];
 				const scanBlockedIps = state && Array.isArray(state.scanBlocked) ? state.scanBlocked : [];
 				const status = state === null ? '读取中…' : (on ? '已开启：同一网络里的设备都能直接进入 0.0.0.0:' + port : '已关闭：只有本机能打开 127.0.0.1:' + port);
+				const httpsOn = state !== null && state.https === true;
+				const tlsInfo = state && state.tls ? state.tls : null;
+				const certInfo = tlsInfo && tlsInfo.cert ? tlsInfo.cert : null;
+				const hasCert = !!(tlsInfo && tlsInfo.hasCert);
+				const protoNow = httpsOn && hasCert ? 'https' : 'http';
+				const certText = hasCert && certInfo
+					? '证书已生成：' + (certInfo.subject || 'CN=dsh-reverse-proxy') + '，有效期至 ' + (certInfo.validTo || '未知') + '（还剩 ' + (certInfo.daysLeft != null ? certInfo.daysLeft : '?') + ' 天）'
+					: '还没有证书——点「生成自签证书」生成一份，会自动带上这台机器的 IP。';
 				return h('div', { className: 'reproxy-lan' },
 					h('style', { 'data-plugin': 'dsh-plugin-reverse-proxy-lan' }, STYLE),
 					h('div', { className: 'reproxy-lan-row' },
@@ -791,6 +837,35 @@ window.__ModuleLoader__.load({
 								onClick: () => setAsking(true)
 							}, h('i'))
 						)
+					),
+					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
+						h('div', { className: 'reproxy-lan-row' },
+							h('div', null,
+								h('div', { className: 'reproxy-lan-title' }, 'HTTPS（自签证书）'),
+								h('div', { className: 'reproxy-lan-desc' }, '开启后更安全，但浏览器可能会提示证书不可信，点「继续」即可。公网环境建议开启，局域网没必要。'),
+								h('div', { className: 'reproxy-lan-meta', style: { marginTop: '6px' } }, '开启后自动把访问地址变成HTTPS'),
+								h('div', { className: 'reproxy-lan-meta', style: { marginTop: '2px' } }, certText)
+							),
+							h('div', { className: 'reproxy-lan-ctl' },
+								h('button', {
+									className: 'reproxy-lan-link',
+									type: 'button',
+									disabled: certBusy,
+									title: '生成一份自签证书（证书里会带上这台机器的内网/公网 IP）',
+									onClick: () => genCert()
+								}, certBusy ? '生成中…' : '生成自签证书'),
+								h('span', { className: 'reproxy-lan-state' }, state !== null ? (httpsOn ? '已开启' : '已关闭') : ''),
+								h('button', {
+									className: 'reproxy-lan-switch' + (httpsOn ? ' on' : ''),
+									type: 'button',
+									'aria-pressed': httpsOn ? 'true' : 'false',
+									disabled: httpsBusy || state === null || !on,
+									title: !on ? '先打开上面的「局域网访问」总开关' : (httpsOn ? '点击关闭 HTTPS' : '点击开启 HTTPS（访问地址会变成 https://）'),
+									onClick: () => applyHttps(!httpsOn)
+								}, h('i'))
+							)
+						),
+						httpsMsg === '' ? null : h('div', { className: httpsBad ? 'reproxy-lan-err' : 'reproxy-lan-ok' }, httpsMsg)
 					),
 					h('div', { className: 'reproxy-lan-row' },
 						h('div', null,
@@ -983,7 +1058,7 @@ window.__ModuleLoader__.load({
 					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
 						h('div', { style: { width: '100%', minWidth: 0 } },
 							h('div', { className: 'reproxy-lan-title' }, '额外端口转发'),
-							h('div', { className: 'reproxy-lan-desc' }, '有些插件/服务只监听 127.0.0.1（比如自己的小面板、别的 Web 工具），外面进不去。把它的端口填进来点「添加」，就能从外面访问了——注意走的是路径，不是另开一个端口：http://<机器IP>:<上面那个端口>/@18787/ 。公网那边按「公网访问」的规则走（开了要密钥，没开只有内网能进）。最多 12 个，8080 和本端口不能填。'),
+							h('div', { className: 'reproxy-lan-desc' }, '有些插件/服务只监听 127.0.0.1（比如自己的小面板、别的 Web 工具），外面进不去。把它的端口填进来点「添加」，就能从外面访问了——注意走的是路径，不是另开一个端口：' + protoNow + '://<机器IP>:<上面那个端口>/@18787/ 。公网那边按「公网访问」的规则走（开了要密钥，没开只有内网能进）。最多 12 个，8080 和本端口不能填。'),
 							h('div', { className: 'reproxy-lan-port', style: { marginTop: '10px' } },
 								h('input', {
 									className: 'reproxy-lan-input',
