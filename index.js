@@ -67,7 +67,7 @@ import {
 } from './lan-access.js'
 import { adbConnectOnly, adbDisconnect, adbForget, adbLog, adbLogAdd, adbPair, adbPairOnly, adbStatus, setAdbEnabled } from './adb-link.js'
 import { discoverAdb } from './mdns-adb.js'
-import { generateCert, hasCert as tlsHasCert, loadCredentials } from './tls.js'
+import { generateCert, hasCert as tlsHasCert, loadCredentials, deleteCert as tlsDeleteCert } from './tls.js'
 
 /** 当前是否以 HTTPS 提供服务：开关开着、总开关开着、证书真的读得出来。 */
 const httpsActive = () => {
@@ -992,6 +992,30 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     },
   }
 
+  /** 点击「删除证书」：先把 HTTPS 关掉（免得监听还抱着旧证书），再删证书和私钥。 */
+  const routeCertDelete = {
+    kind: 'exact',
+    path: '/reproxy-lan/https/cert/delete',
+    handler: async (req, res) => {
+      if (req.method !== 'POST') {
+        sendJson(res, 405, { ok: false, error: '只支持 POST' })
+        return
+      }
+      if (!tlsHasCert()) {
+        sendJson(res, 400, { ok: false, error: '还没有自签证书，没有什么可删的' })
+        return
+      }
+      try {
+        if (getLanState().https === true) setHttps(false, 'settings')
+        tlsDeleteCert()
+        log('warn', '设置页删除了自签证书')
+        sendJson(res, 200, { ...describeLanState(), ok: true })
+      } catch (e) {
+        sendJson(res, 500, { ok: false, error: e.message })
+      }
+    },
+  }
+
 /** 列出这台机器对外的可访问地址（内网/公网、IPv4/IPv6），端口用实时值。 */
   const routeAddresses = {
     kind: 'exact',
@@ -1223,6 +1247,7 @@ function registerLanControl(ctx, cfg, log, extra = {}) {
     ctx.effect(() => webServer.register(routeAddresses))
     ctx.effect(() => webServer.register(routeHttps))
     ctx.effect(() => webServer.register(routeCert))
+    ctx.effect(() => webServer.register(routeCertDelete))
   } else {
     log('warn', 'webServer 不可用，设置页开关接口未注册')
   }

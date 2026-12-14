@@ -35,26 +35,17 @@ confirm — your phone can connect.
 ## What it looks like
 
 **Settings → LAN access** (0.9.0, one page; off by default, flipping it asks for confirmation first).
-Master switch with a **Contact the author** button, an **HTTPS (self-signed certificate)** card right below it (generate button + switch), IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy), the access-IP blacklist, and **phone over ADB (🧪 experimental)** — pair, connect, then your AI can drive the phone.
+Master switch with a **Contact the author** button, an **HTTPS (self-signed certificate)** card right below it (generate/regenerate + delete buttons + switch), IPv6 listener, port, public access + key (**Random** button), **extra port forwarding** (publish ports that only listen on 127.0.0.1), **external addresses** (one row each for LAN/WAN IPv4+IPv6, plus one row per forwarded port, live port, one-click copy), the access-IP blacklist, and **phone over ADB (🧪 experimental)** — pair, connect, then your AI can drive the phone.
 
 <p align="center">
-  <img src="assets/settings-panel.jpg" width="560" alt="Settings · LAN access (main switch / author + sponsor / IPv6 / phone over ADB (experimental))">
-  <img src="assets/settings-scan.jpg" width="560" alt="Settings · device flagged 攻击行为 and blacklisted">
+  <img src="assets/settings-panel.jpg" width="820" alt="Settings · LAN access (main switch / author + sponsor / HTTPS (self-signed certificate) / IPv6 / phone over ADB (experimental))">
 </p>
 
 No GUI around? The same switch works from a terminal (`yes` is required) — see [Usage](#usage).
 
 
 
-**Blacklist / whitelist cards** (0.5.0+) — each card carries its own device list, add buttons, list, switch and one-click clear; the two switches are mutually exclusive. Hit "Add" to blacklist a device; it then only sees a 403 page:
-
-<p align="center">
-  <img src="assets/access-ip.jpg" width="620" alt="Settings · access IPs and blacklist">
-</p>
-
-<p align="center">
-  <img src="assets/blocked-403.jpg" width="320" alt="403 page shown to a blacklisted device">
-</p>
+**Blacklist / whitelist cards** (0.5.0+) — each card carries its own device list, add buttons, list, switch and one-click clear; the two switches are mutually exclusive. Hit "Add" to blacklist a device; it then only sees a 403 page.
 ---
 
 ## Nine capabilities
@@ -208,7 +199,11 @@ Terminal: `reproxy-lan ipv6 on` / `reproxy-lan ipv6 off`; slash command: `/lan i
 
 ### 5. HTTPS access (self-signed certificate, off by default)
 
-Right below the main switch is an **HTTPS (self-signed certificate)** card with a "Generate self-signed certificate" button and a toggle:
+Right below the main switch is an **HTTPS (self-signed certificate)** card: the description spans the full card width, and a row below it holds the "Generate self-signed certificate" (becomes "Regenerate" once a certificate exists) and "Delete certificate" buttons plus the toggle:
+
+- **Generate / Regenerate**: runs the bundled `bin/gen-cert.sh` (openssl, RSA 2048, 825 days); the SAN carries the hostname, loopback and every current NIC IP. Files live in `<DSH_HOME>/plugin-reverse-proxy/tls/{cert,key}.pem`.
+- **Delete certificate**: removes `cert.pem` and `key.pem`; if HTTPS was on it is switched off first and access URLs fall back to `http://`.
+- **Toggle on**: the listener switches to TLS and both the status line and the external-address card flip from `http://` to `https://` immediately; regenerating while HTTPS is on rebuilds the listener with the new certificate.
 
 - Click **Generate self-signed certificate**: runs the bundled `bin/gen-cert.sh` (openssl, RSA 2048, 825 days). The SAN includes the hostname, loopback, and every network interface IP; files land in `<DSH_HOME>/plugin-reverse-proxy/tls/{cert,key}.pem`.
 - Turn the **toggle** on: listeners switch to TLS and **the status line and external addresses change from `http://` to `https://` automatically**. Generating a new certificate while HTTPS is on rebuilds the listeners immediately.

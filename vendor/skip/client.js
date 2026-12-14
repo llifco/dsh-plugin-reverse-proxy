@@ -252,6 +252,11 @@ window.__ModuleLoader__.load({
 				headers: { 'content-type': 'application/json' },
 				body: JSON.stringify({})
 			}).then((r) => r.json());
+			const writeCertDelete = () => fetch('/reproxy-lan/https/cert/delete', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({})
+			}).then((r) => r.json());
 			const readAddresses = () => fetch('/reproxy-lan/addresses', { headers: { accept: 'application/json' }, cache: 'no-store' }).then((r) => r.json());
 			const writeForward = (port, remove) => fetch('/reproxy-lan/forwards', {
 				method: 'POST',
@@ -327,6 +332,7 @@ window.__ModuleLoader__.load({
 				const [httpsMsg, setHttpsMsg] = React.useState('');
 				const [httpsBad, setHttpsBad] = React.useState(false);
 				const [certBusy, setCertBusy] = React.useState(false);
+				const [certDelBusy, setCertDelBusy] = React.useState(false);
 				const [addresses, setAddresses] = React.useState([]);
 				const [fwdDraft, setFwdDraft] = React.useState('');
 				const [fwdBusy, setFwdBusy] = React.useState('');
@@ -377,7 +383,7 @@ window.__ModuleLoader__.load({
 					load();
 					const timer = setInterval(load, 8000);
 					return () => { alive = false; clearInterval(timer); };
-				}, [state && state.port, state && state.ipv6, state && state.publicAccess, state && (Array.isArray(state.forwards) ? state.forwards.join(',') : ''), state && state.forwardsEnabled]);
+				}, [state && state.port, state && state.ipv6, state && state.publicAccess, state && state.https, state && (Array.isArray(state.forwards) ? state.forwards.join(',') : ''), state && state.forwardsEnabled]);
 				const copyRow = (row) => {
 					const text = String(row.url || '');
 					const ok = () => { setCopied(row.id); setTimeout(() => setCopied(''), 1600); };
@@ -487,6 +493,7 @@ window.__ModuleLoader__.load({
 					}).catch((e) => { setHttpsBad(true); setHttpsMsg(String((e && e.message) || e)); }).then(() => setHttpsBusy(false));
 				};
 				const genCert = () => {
+					const was = hasCert;
 					setCertBusy(true);
 					setHttpsMsg('');
 					setHttpsBad(false);
@@ -494,10 +501,22 @@ window.__ModuleLoader__.load({
 						if (!body || body.ok !== true) throw new Error((body && body.error) || '生成失败');
 						setState(body);
 						const cert = body.tls && body.tls.cert ? body.tls.cert : null;
+						const verb = was ? '已重新生成' : '已生成';
 						setHttpsMsg(cert
-							? '自签证书已生成，有效期至 ' + (cert.validTo || '未知') + '（还剩 ' + (cert.daysLeft != null ? cert.daysLeft : '?') + ' 天）'
-							: '自签证书已生成');
+							? '自签证书' + verb + '，有效期至 ' + (cert.validTo || '未知') + '（还剩 ' + (cert.daysLeft != null ? cert.daysLeft : '?') + ' 天）'
+							: '自签证书' + verb);
 					}).catch((e) => { setHttpsBad(true); setHttpsMsg(String((e && e.message) || e)); }).then(() => setCertBusy(false));
+				};
+				const delCert = () => {
+					const wasHttps = httpsOn;
+					setCertDelBusy(true);
+					setHttpsMsg('');
+					setHttpsBad(false);
+					writeCertDelete().then((body) => {
+						if (!body || body.ok !== true) throw new Error((body && body.error) || '删除失败');
+						setState(body);
+						setHttpsMsg(wasHttps ? '自签证书已删除：HTTPS 已自动关闭，访问地址退回 http://' : '自签证书已删除');
+					}).catch((e) => { setHttpsBad(true); setHttpsMsg(String((e && e.message) || e)); }).then(() => setCertDelBusy(false));
 				};
 				const applyAdbEnabled = (enabled) => {
 					setAdbBusy(true);
@@ -839,21 +858,28 @@ window.__ModuleLoader__.load({
 						)
 					),
 					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
-						h('div', { className: 'reproxy-lan-row' },
-							h('div', null,
-								h('div', { className: 'reproxy-lan-title' }, 'HTTPS（自签证书）'),
-								h('div', { className: 'reproxy-lan-desc' }, '开启后更安全，但浏览器可能会提示证书不可信，点「继续」即可。公网环境建议开启，局域网没必要。'),
-								h('div', { className: 'reproxy-lan-meta', style: { marginTop: '6px' } }, '开启后自动把访问地址变成HTTPS'),
-								h('div', { className: 'reproxy-lan-meta', style: { marginTop: '2px' } }, certText)
-							),
-							h('div', { className: 'reproxy-lan-ctl' },
+						h('div', null,
+							h('div', { className: 'reproxy-lan-title' }, 'HTTPS（自签证书）'),
+							h('div', { className: 'reproxy-lan-desc' }, '开启后更安全，但浏览器可能会提示证书不可信，点「继续」即可。公网环境建议开启，局域网没必要。'),
+							h('div', { className: 'reproxy-lan-meta', style: { marginTop: '6px' } }, '开启后自动把访问地址变成HTTPS'),
+							h('div', { className: 'reproxy-lan-meta', style: { marginTop: '2px' } }, certText)
+						),
+						h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px' } },
 								h('button', {
 									className: 'reproxy-lan-link',
 									type: 'button',
-									disabled: certBusy,
-									title: '生成一份自签证书（证书里会带上这台机器的内网/公网 IP）',
+									disabled: certBusy || certDelBusy,
+									title: hasCert ? '重新生成一份自签证书（覆盖旧的，证书里会带上这台机器的内网/公网 IP）' : '生成一份自签证书（证书里会带上这台机器的内网/公网 IP）',
 									onClick: () => genCert()
-								}, certBusy ? '生成中…' : '生成自签证书'),
+								}, certBusy ? (hasCert ? '重新生成中…' : '生成中…') : (hasCert ? '重新生成' : '生成自签证书')),
+								hasCert ? h('button', {
+									className: 'reproxy-lan-link',
+									type: 'button',
+									style: { borderColor: 'rgba(255,107,107,.45)', background: 'rgba(255,107,107,.12)', color: '#ff9b9b' },
+									disabled: certDelBusy || certBusy,
+									title: '删除自签证书（HTTPS 会一起关掉，访问地址退回 http://）',
+									onClick: () => delCert()
+								}, certDelBusy ? '删除中…' : '删除证书') : null,
 								h('span', { className: 'reproxy-lan-state' }, state !== null ? (httpsOn ? '已开启' : '已关闭') : ''),
 								h('button', {
 									className: 'reproxy-lan-switch' + (httpsOn ? ' on' : ''),
@@ -863,8 +889,7 @@ window.__ModuleLoader__.load({
 									title: !on ? '先打开上面的「局域网访问」总开关' : (httpsOn ? '点击关闭 HTTPS' : '点击开启 HTTPS（访问地址会变成 https://）'),
 									onClick: () => applyHttps(!httpsOn)
 								}, h('i'))
-							)
-						),
+							),
 						httpsMsg === '' ? null : h('div', { className: httpsBad ? 'reproxy-lan-err' : 'reproxy-lan-ok' }, httpsMsg)
 					),
 					h('div', { className: 'reproxy-lan-row' },

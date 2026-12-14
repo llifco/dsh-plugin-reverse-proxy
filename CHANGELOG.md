@@ -4,6 +4,21 @@
 
 ---
 
+## 1.3.0（2026-12-14）
+
+### 更新内容
+
+- 🔐 **HTTPS（自签证书）卡片按钮升级**：有证书后「生成自签证书」变成「重新生成」（覆盖旧证书；HTTPS 开着时立刻用新证书重建监听）；新增红色「删除证书」按钮（删掉 `cert.pem` + `key.pem`，HTTPS 开着会先自动关掉，访问地址退回 `http://`）。
+- 🧩 新增 `POST /reproxy-lan/https/cert/delete` 接口与 `tls.js` 的 `deleteCert()`。
+- 🎨 **HTTPS 卡片布局调整**：介绍文字占满整行宽度，按钮和开关放到介绍下方（和其他卡片一致），不再把介绍文字挤成窄条。
+- 🖼️ **文档截图更新**：`assets/settings-panel.jpg` 换成含 HTTPS 卡片的新实拍图；删掉旧电脑截图 `assets/settings-scan.jpg`、`assets/blocked-403.jpg`，README 中英文与 `screenshots.json` 同步更新。
+
+### 修复内容
+
+- 🩹 **切换 HTTPS 后「外部访问地址」不立即刷新**：设置页 `useEffect` 依赖里漏了 `state.https`，点开关后要等 8 秒轮询或刷新页面才会变成 `https://`；现已补上依赖，点完立即更新。
+
+---
+
 ## 1.2.0（2026-12-14）
 
 ### 更新内容

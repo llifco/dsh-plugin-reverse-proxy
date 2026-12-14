@@ -135,3 +135,12 @@ export const generateCert = (extraAddrs = []) => {
   if (!info) throw new Error('证书生成后读不出来（openssl 输出异常）')
   return info
 }
+
+/** 删除自签证书和私钥（有哪个删哪个）；返回删之前证书是否还在。 */
+export const deleteCert = () => {
+  const existed = hasCert()
+  for (const file of [CERT_FILE, KEY_FILE]) {
+    try { fs.rmSync(file, { force: true }) } catch { /* 删不掉就交给调用方后面检查 */ }
+  }
+  return existed
+}
