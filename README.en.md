@@ -199,7 +199,7 @@ Terminal: `reproxy-lan ipv6 on` / `reproxy-lan ipv6 off`; slash command: `/lan i
 
 ### 5. HTTPS access (self-signed certificate, off by default)
 
-Right below the main switch is an **HTTPS (self-signed certificate)** card: the description spans the full card width, and a row below it holds the "Generate self-signed certificate" (becomes "Regenerate" once a certificate exists) and "Delete certificate" buttons plus the toggle:
+Right below the main switch is an **HTTPS (self-signed certificate)** card: the description spans the full card width, and a row below it holds the "Generate self-signed certificate" (becomes "Regenerate" once a certificate exists) and "Delete certificate" buttons plus the toggle (every settings card now uses this layout: description on top, buttons/switches/inputs below):
 
 - **Generate / Regenerate**: runs the bundled `bin/gen-cert.sh` (openssl, RSA 2048, 825 days); the SAN carries the hostname, loopback and every current NIC IP. Files live in `<DSH_HOME>/plugin-reverse-proxy/tls/{cert,key}.pem`.
 - **Delete certificate**: removes `cert.pem` and `key.pem`; if HTTPS was on it is switched off first and access URLs fall back to `http://`.

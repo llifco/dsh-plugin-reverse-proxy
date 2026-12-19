@@ -122,6 +122,7 @@ window.__ModuleLoader__.load({
 			'.reproxy-lan{display:flex;flex-direction:column;gap:14px;padding:4px 0}',
 			'.reproxy-lan-row{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--dsw-alias-border-l1,#333947);border-radius:10px;padding:14px 16px}',
 			'.reproxy-lan-card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:8px}',
+			'.reproxy-lan-head{display:flex;flex-direction:column;gap:8px}',
 			'.reproxy-lan-ctl{flex:none;display:flex;align-items:center;gap:10px}',
 			'.reproxy-lan-state{font-size:12px;color:var(--dsw-alias-label-secondary,#9aa0ad);white-space:nowrap}',
 			'.reproxy-lan-title{font-size:14px;font-weight:600;color:var(--dsw-alias-label-primary,#e6e8ee)}',
@@ -825,7 +826,7 @@ window.__ModuleLoader__.load({
 					: '还没有证书——点「生成自签证书」生成一份，会自动带上这台机器的 IP。';
 				return h('div', { className: 'reproxy-lan' },
 					h('style', { 'data-plugin': 'dsh-plugin-reverse-proxy-lan' }, STYLE),
-					h('div', { className: 'reproxy-lan-row' },
+					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
 						h('div', null,
 							h('div', { className: 'reproxy-lan-title' }, '局域网访问'),
 							h('div', { className: 'reproxy-lan-desc' }, '默认只允许这台机器自己打开 ' + port + ' 端口。开启后同一 Wi-Fi / 局域网里的任何设备都能直接进入 DSH 后台，不需要登录——请在开启前确认周围没有不可信设备。'),
@@ -845,7 +846,7 @@ window.__ModuleLoader__.load({
 							h('div', { className: 'reproxy-lan-meta', style: { marginTop: '8px', fontSize: '11.5px', lineHeight: '1.6' } },
 								'自愿赞助，插件依然免费使用。作者为了做出现在这个效果花了很多时间，可以的话支持一下吧，非常感谢。')
 						),
-						h('div', { className: 'reproxy-lan-ctl' },
+						h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px' } },
 							h('span', { className: 'reproxy-lan-state' }, state === null ? '' : (on ? '已开启' : '已关闭')),
 							h('button', {
 								className: 'reproxy-lan-switch' + (on ? ' on' : ''),
@@ -892,12 +893,12 @@ window.__ModuleLoader__.load({
 							),
 						httpsMsg === '' ? null : h('div', { className: httpsBad ? 'reproxy-lan-err' : 'reproxy-lan-ok' }, httpsMsg)
 					),
-					h('div', { className: 'reproxy-lan-row' },
+					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
 						h('div', null,
 							h('div', { className: 'reproxy-lan-title' }, 'IPv6 监听（默认关闭）'),
 							h('div', { className: 'reproxy-lan-desc' }, '开启后除了 IPv4，还会多绑一条 [::]:' + port + '，走 IPv6 的设备也能进。很多宽带的 IPv6 没有 NAT，外面的设备可能直接连进来 —— 不确定就先别开。')
 						),
-						h('div', { className: 'reproxy-lan-ctl' },
+						h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px' } },
 							h('span', { className: 'reproxy-lan-state' }, state !== null && state.ipv6 === true ? '已开启' : '已关闭'),
 							h('button', {
 								className: 'reproxy-lan-switch' + (state && state.ipv6 === true ? ' on' : ''),
@@ -911,12 +912,12 @@ window.__ModuleLoader__.load({
 					),
 					v6Msg === '' ? null : h('div', { className: v6Bad ? 'reproxy-lan-err' : 'reproxy-lan-ok' }, v6Msg),
 					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
-						h('div', { className: 'reproxy-lan-row' },
+						h('div', { className: 'reproxy-lan-head' },
 							h('div', null,
 								h('div', { className: 'reproxy-lan-title' }, '连接手机 ADB', h('span', { className: 'reproxy-lan-tag-exp' }, '实验性功能')),
 								h('div', { className: 'reproxy-lan-desc' }, '连接手机 ADB，让你的 AI 操作手机。手机要安卓 11 以上、和这台机器在同一个局域网、打开「开发者选项」和「无线调试」；配对码和「配对端口」在手机的「无线调试 → 使用配对码配对设备」弹窗里看；「连接端口」是无线调试主页顶部「IP 地址和端口」那个数字（和配对端口不一样），不确定就留空。不会开的自己搜一下教程，或者到交流群问。')
 							),
-							h('div', { className: 'reproxy-lan-ctl' },
+							h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px' } },
 								h('span', { className: 'reproxy-lan-state' }, adbOn ? '已开启' : '已关闭'),
 								h('button', {
 									className: 'reproxy-lan-switch' + (adbOn ? ' on' : ''),
@@ -1056,12 +1057,12 @@ window.__ModuleLoader__.load({
 						adbReady ? null : h('div', { className: 'reproxy-lan-err' }, '这台机器上没装 adb，装好 adb 之后才能连手机'),
 						adbMsg === '' ? null : h('div', { className: adbBad ? 'reproxy-lan-err' : 'reproxy-lan-ok' }, adbMsg),
 					),
-					h('div', { className: 'reproxy-lan-row' },
+					h('div', { className: 'reproxy-lan-row reproxy-lan-card' },
 						h('div', null,
 							h('div', { className: 'reproxy-lan-title' }, '监听端口'),
 							h('div', { className: 'reproxy-lan-desc' }, '默认 8080。改完点「保存」立即生效，不用重启 dsh，重启后也会保留。允许 1024–65535，不能占用 3080。')
 						),
-						h('div', { className: 'reproxy-lan-port' },
+						h('div', { className: 'reproxy-lan-port', style: { marginTop: '10px' } },
 							h('input', {
 								className: 'reproxy-lan-input',
 								type: 'number',
@@ -1113,7 +1114,7 @@ window.__ModuleLoader__.load({
 									}
 								}, fwdBusy === 'add' ? '添加中…' : '添加')
 							),
-							h('div', { className: 'reproxy-lan-ctl', style: { marginTop: '12px', justifyContent: 'flex-start' } },
+							h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px', justifyContent: 'flex-start' } },
 								h('span', { className: 'reproxy-lan-state' }, '转发开关（无需求请勿开启）'),
 								h('button', {
 									className: 'reproxy-lan-switch' + (state && state.forwardsEnabled ? ' on' : ''),
@@ -1228,7 +1229,7 @@ window.__ModuleLoader__.load({
 						clients.length === 0
 							? null
 							: h('div', { className: 'reproxy-lan-scroll' }, groupOf(clients, 'w')),
-						h('div', { className: 'reproxy-lan-ctl', style: { marginTop: '8px' } },
+						h('div', { className: 'reproxy-lan-ctl reproxy-lan-ctl-wrap', style: { marginTop: '10px' } },
 							h('span', { className: 'reproxy-lan-state' }, '白名单开关（只放行名单里的设备）'),
 							h('button', {
 								className: 'reproxy-lan-switch' + (state && state.whitelistEnabled === true ? ' on' : ''),
