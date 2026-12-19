@@ -40,11 +40,11 @@ dsh plugin --profile web add dsh-plugin-reverse-proxy   # 推荐：npm 包，免
 
 | 想找什么 | 点这里 |
 |---|---|
-| 🚀 **快速开始** | [怎么安装、装完怎么用、适用范围、卸载回退](docs/quickstart.md) |
-| 🎛️ **功能介绍** | [反向代理、局域网/公网访问、HTTPS、IPv6、端口转发、黑白名单、ADB、防扫描……](docs/features.md) |
-| ⌨️ **命令使用** | [`/lan` 斜杠命令、`reproxy-lan`、`reproxy-menu` 全对照](docs/commands.md) |
-| ⚙️ **配置** | [`cordis.patch.yml` 配置项、状态文件、目录结构](docs/config.md) |
-| ❓ **常见问题 / 说明** | [打不开怎么办、公网注意事项、商场扫描标记](docs/faq.md) |
+| 🚀 **快速开始** | [npm / 插件市场 / 源码安装、装完怎么用、适用范围、改端口、卸载回退](docs/quickstart.md) |
+| 🎛️ **功能介绍** | [11 项能力：反向代理、局域网访问、公网访问与密钥、IPv6、HTTPS（自签证书）、外部地址、端口转发、黑白名单、手机 ADB、防扫描、免 Token 登录](docs/features.md) |
+| ⌨️ **命令使用** | [设置页、`/lan` 斜杠命令、`reproxy-lan` 终端命令、`reproxy-menu` 交互菜单全对照](docs/commands.md) |
+| ⚙️ **配置** | [`cordis.patch.yml` 配置项、状态文件位置与字段、目录结构、`trustedHosts` 说明](docs/config.md) |
+| ❓ **常见问题 / 说明** | [打不开怎么办、开公网前的注意事项、商场扫描标记说明、卸载回退](docs/faq.md) |
 
 English docs: [Quick start](docs/en/quickstart.md) · [Features](docs/en/features.md) · [Commands](docs/en/commands.md) · [Configuration](docs/en/config.md) · [FAQ](docs/en/faq.md)
 

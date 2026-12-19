@@ -2,6 +2,8 @@
 
 [← Back to home](../../README.en.md) ｜ [Quick start](quickstart.md) ｜ [Features](features.md) ｜ [Commands](commands.md) ｜ [FAQ](faq.md)
 
+> This page lists the options you can set in `cordis.patch.yml`, the state file location and fields, and the repository layout. Most switches (LAN, port, public access, key, blacklists, HTTPS, IPv6) do not live here — they live in the `lan-access.json` state file and are best changed from the settings page or commands.
+
 ## Configuration
 
 Reverse proxy (the `dsh-plugin-reverse-proxy` row in `cordis.patch.yml`):

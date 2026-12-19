@@ -2,6 +2,8 @@
 
 [← Back to home](../../README.en.md) ｜ [Quick start](quickstart.md) ｜ [Features](features.md) ｜ [Commands](commands.md) ｜ [FAQ](faq.md)
 
+> This page collects the notes to read before turning on public access, the explanation for why the marketplace scanner flags "executes assembled code at runtime", and FAQ entries such as pages that will not open, untrusted certificates, and uninstalling.
+
 ## Notes (read before turning on public access)
 
 - **Reaching you from the internet is not the plugin's job.** The plugin only decides "allowed here, key required" on this machine; the real door is your router / firewall port mapping (`8080` → this host). Without it, a public URL simply will not connect.

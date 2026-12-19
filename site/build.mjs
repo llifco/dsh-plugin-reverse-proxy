@@ -30,18 +30,48 @@ const DOCS = [
 
 const DOC_META = {
   zh: {
-    quickstart: { title: '快速开始', desc: '怎么安装、装完怎么用、适用范围、卸载回退。' },
-    features: { title: '功能介绍', desc: '反向代理、局域网/公网访问、HTTPS、IPv6、端口转发、黑白名单、ADB、防扫描……' },
-    commands: { title: '命令使用', desc: '「/lan」斜杠命令、reproxy-lan、reproxy-menu 全对照。' },
-    config: { title: '配置', desc: 'cordis.patch.yml 配置项、状态文件、目录结构。' },
-    faq: { title: '常见问题 / 说明', desc: '打不开怎么办、公网注意事项、商场扫描标记。' },
+    quickstart: {
+      title: '快速开始',
+      desc: '从零装好插件：npm / 插件市场 / 源码三种安装方式，装完怎么用，适用范围（Web UI 版 / 桌面版），改端口、卸载与回退 nginx。',
+    },
+    features: {
+      title: '功能介绍',
+      desc: '11 项能力一览：反向代理、局域网访问开关与端口、公网访问与访问密钥、IPv6 监听、HTTPS（自签证书）、外部访问地址、额外端口转发、黑名单 / 白名单、连接手机 ADB、防扫描攻击、免 Token 登录。',
+    },
+    commands: {
+      title: '命令使用',
+      desc: '同一份状态，四个入口：设置页、/lan 斜杠命令、reproxy-lan 终端命令与 reproxy-menu 交互菜单的完整对照，含改端口、IPv6、HTTPS、公网密钥等全部命令。',
+    },
+    config: {
+      title: '配置',
+      desc: 'cordis.patch.yml 配置项、状态文件（lan-access.json）的位置与字段、项目和目录结构，以及免 Token 登录的 trustedHosts 说明。',
+    },
+    faq: {
+      title: '常见问题 / 说明',
+      desc: '打不开怎么办、开公网访问前该读的注意事项、商场扫描器「运行时执行拼出来的代码」标记的来源说明，以及卸载回退等常见问题。',
+    },
   },
   en: {
-    quickstart: { title: 'Quick start', desc: 'How to install, how to use it, scope, and uninstalling.' },
-    features: { title: 'Features', desc: 'Reverse proxy, LAN/public access, HTTPS, IPv6, port forwarding, black/whitelist, ADB, scan guard…' },
-    commands: { title: 'Commands', desc: 'Slash commands, reproxy-lan and reproxy-menu reference.' },
-    config: { title: 'Configuration', desc: 'cordis.patch.yml options, state file, directory layout.' },
-    faq: { title: 'FAQ / Notes', desc: 'What to check if it will not open, public access notes, store scanner notes.' },
+    quickstart: {
+      title: 'Quick start',
+      desc: 'Install the plugin from npm, the plugin marketplace or source; how to use it after install, which editions are supported (Web UI vs desktop), changing the port, uninstalling and rolling back to nginx.',
+    },
+    features: {
+      title: 'Features',
+      desc: 'All 11 capabilities: reverse proxy, LAN access switch & port, public access with an access key, IPv6 listener, HTTPS (self-signed certificate), external addresses, extra port forwarding, blacklist / whitelist, phone over ADB, scan guard, and token-free login.',
+    },
+    commands: {
+      title: 'Commands',
+      desc: 'One state, four entry points: the settings page, /lan slash commands, the reproxy-lan CLI and the reproxy-menu interactive menu — the full reference including port, IPv6, HTTPS and public-key commands.',
+    },
+    config: {
+      title: 'Configuration',
+      desc: 'cordis.patch.yml options, state file location and fields (lan-access.json), directory layout, and the trustedHosts note for token-free login.',
+    },
+    faq: {
+      title: 'FAQ / Notes',
+      desc: 'What to check if the page will not open, notes to read before enabling public access, why the marketplace scanner flags "executes assembled code at runtime", and uninstall / rollback questions.',
+    },
   },
 };
 
@@ -360,14 +390,52 @@ function landingBody(lang) {
     docsLead: en
       ? 'The GitHub README is now split into short pages; this site carries the same content.'
       : 'README 已拆成多页，官网和仓库文档是同一份内容。',
-    docCards: [
-      ['🚀', en ? 'Quick start' : '快速开始', en ? 'Install, first run, scope, uninstall and rollback.' : '怎么安装、装完怎么用、适用范围、卸载回退。'],
-      ['🎛️', en ? 'Features' : '功能介绍', en ? 'Reverse proxy, LAN/public access, HTTPS, IPv6, port forwarding, blacklist, ADB, scan guard…' : '反向代理、局域网/公网访问、HTTPS、IPv6、端口转发、黑白名单、ADB、防扫描……'],
-      ['⌨️', en ? 'Commands' : '命令使用', en ? 'Slash commands, terminal CLI, interactive menu — all in one table.' : '/lan 斜杠命令、reproxy-lan、reproxy-menu 全对照。'],
-      ['⚙️', en ? 'Configuration' : '配置', en ? 'cordis.patch.yml options, state file, directory layout.' : 'cordis.patch.yml 配置项、状态文件、目录结构。'],
-      ['❓', en ? 'FAQ / Notes' : '常见问题 / 说明', en ? 'What to check if it will not open, public access notes, store scanner notes.' : '打不开怎么办、公网注意事项、商场扫描标记。'],
-    ],
+    docIcons: ['🚀', '🎛️', '⌨️', '⚙️', '❓'],
     docCardMore: en ? 'Open →' : '查看 →',
+    scopeKicker: en ? 'Who is it for' : '适用范围',
+    scopeTitle: en ? 'For the Web UI edition only — the desktop app does not need it' : '只给 Web UI 版用，桌面版不用装',
+    scopeLead: en
+      ? 'The plugin exists so a browser on another device can open your DSH Web UI. The desktop app already runs locally — point it at 127.0.0.1:3080 and you are done.'
+      : '插件解决的是「用别的设备上的浏览器打开 DSH Web」这件事；桌面版本来就在本机跑，直连 127.0.0.1:3080 即可。',
+    scopeOkBadge: en ? '✅ Works' : '✅ 适用',
+    scopeOkTitle: en ? 'Web UI edition' : 'Web UI 版',
+    scopeOkBody: en
+      ? 'Opening <code>http://&lt;LAN-IP&gt;:8080</code> in a browser (port configurable; turn on <strong>LAN access</strong> first) — this is exactly what the plugin is built for.'
+      : '浏览器打开 <code>http://&lt;局域网IP&gt;:8080</code>（端口可改，需先开启「局域网访问」）—— 就是给它用的。',
+    scopeNoBadge: en ? '❌ Not needed' : '❌ 不适用',
+    scopeNoTitle: en ? 'Desktop / client edition' : '桌面版 / 客户端版',
+    scopeNoBody: en
+      ? 'Not needed and not recommended. The desktop app runs locally and connects to <code>127.0.0.1:3080</code> directly — no reverse proxy, no token-free login, no public access.'
+      : '用不上，也不建议用。桌面版本机直连 <code>127.0.0.1:3080</code> 即可，不需要反代，也不需要跳过认证。',
+    scopeVersion: en
+      ? '<strong>Host requirement:</strong> DeepSeek Harness <code>0.2.2-rc.3</code> or newer (<code>engines.dsh</code>). Support for older DSH versions was dropped in 1.0.0 (legacy adapters removed) — upgrade DSH first; older plugin versions are still available from npm (0.13.0 or earlier).'
+      : '<strong>宿主要求：</strong>DeepSeek Harness <code>0.2.2-rc.3</code> 及以上（<code>engines.dsh</code>）。1.0.0 起取消了对旧版 DSH 的适配（旧 adapter 已删除），还在用更早的 DSH 请先升级；老版本插件仍可从 npm 装 0.13.0 或更早。',
+    marketKicker: en ? 'Plugin marketplace' : '插件市场',
+    marketTitle: en ? 'Search reverse-proxy in the plugin marketplace' : '插件市场里搜 reverse-proxy 就能装',
+    marketLead: en
+      ? 'Listed in awesome-dsh-plugin and the DSH plugin marketplace. Pick whichever install route you like.'
+      : '已收录 awesome-dsh-plugin 和 DSH 插件市场。市场里搜 <code>reverse-proxy</code> 点「安装」即可，也可以走 npm 一条命令。',
+    marketCards: en
+      ? [
+          {
+            title: '🧩 Install from the marketplace',
+            body: 'Open the DSH plugin marketplace, search <code>reverse-proxy</code>, hit <strong>Install</strong>, then restart the host once. The npm route is identical: <code>dsh plugin --profile web add dsh-plugin-reverse-proxy</code>.',
+          },
+          {
+            title: '🔎 Why the marketplace flags "executes assembled code at runtime"',
+            body: 'The marketplace detail page statically scans every package. Ours lights up <code>Execution → runs code assembled at runtime</code> — true, but tame: only four <code>eval</code> / <code>new Function</code> sites — the plugin\'s own compatibility probe in <code>vendor/skip/gate.js:125</code>, plus the official schemastery bundle in <code>vendor/skip/client.js</code> (lines 5654 / 12138 / 13639). The plugin never downloads or remote-loads code; "network access" and "reads/writes local files" come from <code>net</code> / <code>fs</code> calls. <a href="faq.html#why-the-marketplace-marks-executes-assembled-code-at-runtime"><u>Read the detail →</u></a>',
+          },
+        ]
+      : [
+          {
+            title: '🧩 从插件市场安装',
+            body: '打开 DSH 插件市场，搜 <code>reverse-proxy</code> 点「安装」，然后重启一次宿主。和 npm 一条命令装的是同一个包：<code>dsh plugin --profile web add dsh-plugin-reverse-proxy</code>。',
+          },
+          {
+            title: '🔎 关于商场扫描器标的「会在运行时执行拼出来的代码」',
+            body: '商场详情页会给每个包做静态扫描，本包被点亮了一条「执行 → 会在运行时执行拼出来的代码」——这是真的，但来源就 4 处 <code>eval</code> / <code>new Function</code>：本插件的兼容档位探测（<code>vendor/skip/gate.js:125</code>）和官方 schemastery 打包产物（<code>vendor/skip/client.js</code> 的 5654 / 12138 / 13639 行）。插件不会下载任何代码来跑，也没有远程加载；「会联网」「会读写本机文件」同理，是 <code>net</code> / <code>fs</code> 调用。<a href="faq.html#%E5%85%B3%E4%BA%8E%E5%95%86%E5%9C%BA%E6%89%AB%E6%8F%8F%E5%99%A8%E6%A0%87%E7%9A%84%E4%BC%9A%E5%9C%A8%E8%BF%90%E8%A1%8C%E6%97%B6%E6%89%A7%E8%A1%8C%E6%8B%BC%E5%87%BA%E6%9D%A5%E7%9A%84%E4%BB%A3%E7%A0%81"><u>查看完整说明 →</u></a>',
+          },
+        ],
     faqKicker: en ? 'FAQ' : '常见问题',
     faqTitle: en ? 'Quick answers' : '几个常被问到的',
     faq: en
@@ -376,12 +444,14 @@ function landingBody(lang) {
           ['My phone cannot open the page', 'Make sure LAN access is switched on, the IP and port in the URL are correct, and the phone is on the same network. More cases are in the <a href="faq.html">FAQ</a>.'],
           ['Is public access safe?', 'The URL must carry the access key; missing or wrong keys only get a 404. The key is the only credential, so keep it private, and turn on HTTPS (self-signed) for public exposure.'],
           ['Browser warns the certificate is not trusted', 'Tap "continue" / "Advanced → Proceed". Self-signed certificates are fine for LAN; public access is where HTTPS matters.'],
+          ['Why does the marketplace mark it "executes assembled code at runtime"?', 'A static scan flags four <code>eval</code> / <code>new Function</code> sites — the plugin\'s own compatibility probe and the vendored official schemastery bundle. The plugin never downloads or remote-loads code; see <a href="faq.html#why-the-marketplace-marks-executes-assembled-code-at-runtime">the FAQ</a> for the full breakdown.'],
         ]
       : [
           ['需要什么版本的 DSH？', 'DeepSeek Harness <code>0.2.2-rc.3</code> 及以上（Web UI 版）；桌面版 / 客户端版本来就在本机跑，用不上这个插件。'],
           ['手机打不开？', '先确认已打开「局域网访问」、地址里的 IP 和端口正确、手机和电脑在同一网段；其他情况见 <a href="faq.html">常见问题</a>。'],
           ['公网访问安全吗？', '地址里必须带访问密钥，没带或带错只有 404；密钥是唯一凭证，别外传。公网环境建议搭配 HTTPS（自签证书）打开。'],
           ['浏览器提示证书不可信？', '点「继续 / 高级 → 继续访问」即可；自签证书局域网没必要开，公网环境建议开启。'],
+          ['插件市场为什么标「会在运行时执行拼出来的代码」？', '静态扫描会标出 4 处 <code>eval</code> / <code>new Function</code>：本插件的兼容档位探测 + 官方 schemastery 打包产物；插件不下载、不远程加载代码。完整说明见 <a href="faq.html#关于商场扫描器标的会在运行时执行拼出来的代码">常见问题</a>。'],
         ],
     ctaTitle: en ? 'Ready to open it from your phone?' : '准备好让手机连上来了吗？',
     ctaLead: en
@@ -406,18 +476,16 @@ function landingBody(lang) {
     { no: '03', title: t.step3, text: t.step3p },
   ];
 
-  const docsCards = t.docCards
-    .map(
-      ([icon, title, desc], i) => `        <a class="doc-card" href="${DOCS[i].slug}.html">
-          <span class="doc-card-icon" aria-hidden="true">${icon}</span>
+  const docsCards = DOCS.map(
+    (d, i) => `        <a class="doc-card" href="${d.slug}.html">
+          <span class="doc-card-icon" aria-hidden="true">${t.docIcons[i]}</span>
           <span class="doc-card-text">
-            <strong>${esc(title)}</strong>
-            <span>${esc(desc)}</span>
+            <strong>${esc(DOC_META[lang][d.slug].title)}</strong>
+            <span>${esc(DOC_META[lang][d.slug].desc)}</span>
           </span>
           <span class="doc-card-more">${t.docCardMore}</span>
         </a>`,
-    )
-    .join('\n');
+  ).join('\n');
 
   const faqItems = t.faq
     .map(
@@ -425,6 +493,15 @@ function landingBody(lang) {
           <summary>${esc(q)}</summary>
           <div class="faq-a">${a}</div>
         </details>`,
+    )
+    .join('\n');
+
+  const marketCards = t.marketCards
+    .map(
+      (c) => `        <article class="market-card">
+          <h3>${esc(c.title)}</h3>
+          <p>${c.body}</p>
+        </article>`,
     )
     .join('\n');
 
@@ -476,6 +553,27 @@ ${featureCards(lang)}
       <div class="section-more"><a class="btn btn-ghost" href="features.html">${t.more} →</a></div>
     </section>
 
+    <section class="section" id="scope">
+      <div class="section-head">
+        <span class="kicker">${t.scopeKicker}</span>
+        <h2>${t.scopeTitle}</h2>
+        <p>${t.scopeLead}</p>
+      </div>
+      <div class="scope-grid">
+        <article class="scope-card ok">
+          <span class="scope-badge">${t.scopeOkBadge}</span>
+          <h3>${esc(t.scopeOkTitle)}</h3>
+          <p>${t.scopeOkBody}</p>
+        </article>
+        <article class="scope-card no">
+          <span class="scope-badge">${t.scopeNoBadge}</span>
+          <h3>${esc(t.scopeNoTitle)}</h3>
+          <p>${t.scopeNoBody}</p>
+        </article>
+      </div>
+      <div class="notice">${t.scopeVersion}</div>
+    </section>
+
     <section class="section" id="screenshots">
       <div class="section-head">
         <span class="kicker">${t.shotsKicker}</span>
@@ -513,6 +611,17 @@ ${s.cmd ? `          <div class="code"><code>${esc(s.cmd)}</code><button class="
           .join('\n        ')}
       </div>
       <div class="notice">${t.notice}</div>
+    </section>
+
+    <section class="section" id="marketplace">
+      <div class="section-head">
+        <span class="kicker">${t.marketKicker}</span>
+        <h2>${t.marketTitle}</h2>
+        <p>${t.marketLead}</p>
+      </div>
+      <div class="market-grid">
+${marketCards}
+      </div>
     </section>
 
     <section class="section" id="docs">

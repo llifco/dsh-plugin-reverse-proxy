@@ -39,11 +39,11 @@ confirm — your phone can connect.
 
 | What you need | Open |
 |---|---|
-| 🚀 **Quick start** | [Install, first run, scope, uninstall / rollback](docs/en/quickstart.md) |
-| 🎛️ **Features** | [Reverse proxy, LAN/PAN access, HTTPS, IPv6, port forwarding, blacklists, ADB, scan guard…](docs/en/features.md) |
-| ⌨️ **Commands** | [`/lan` slash commands, `reproxy-lan`, `reproxy-menu` reference](docs/en/commands.md) |
-| ⚙️ **Configuration** | [`cordis.patch.yml` options, state file, layout](docs/en/config.md) |
-| ❓ **FAQ / notes** | [Troubleshooting, public-access notes, marketplace scan flag](docs/en/faq.md) |
+| 🚀 **Quick start** | [npm / marketplace / source install, first run, scope, port, uninstall / rollback](docs/en/quickstart.md) |
+| 🎛️ **Features** | [All 11 capabilities: reverse proxy, LAN access, public access with key, IPv6, HTTPS (self-signed), external addresses, port forwarding, blacklist / whitelist, phone over ADB, scan guard, token-free login](docs/en/features.md) |
+| ⌨️ **Commands** | [Settings page, `/lan` slash commands, `reproxy-lan` CLI and `reproxy-menu` interactive menu reference](docs/en/commands.md) |
+| ⚙️ **Configuration** | [`cordis.patch.yml` options, state file location and fields, layout, `trustedHosts` note](docs/en/config.md) |
+| ❓ **FAQ / notes** | [Troubleshooting, public-access notes, marketplace scan-flag explanation, uninstall / rollback](docs/en/faq.md) |
 
 中文文档：[快速开始](docs/quickstart.md) · [功能介绍](docs/features.md) · [命令使用](docs/commands.md) · [配置](docs/config.md) · [常见问题](docs/faq.md)
 

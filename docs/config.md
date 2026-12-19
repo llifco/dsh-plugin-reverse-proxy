@@ -2,6 +2,8 @@
 
 [← 返回首页](../README.md) ｜ [快速开始](quickstart.md) ｜ [功能介绍](features.md) ｜ [命令使用](commands.md) ｜ [常见问题](faq.md)
 
+> 这一页列出 `cordis.patch.yml` 里能改的配置项、状态文件的位置和字段，以及仓库目录结构。大部分开关（局域网、端口、公网、密钥、黑名单、HTTPS、IPv6）不写在这里，而是存在 `lan-access.json` 状态文件里，推荐用设置页或命令改。
+
 ## 配置
 
 反向代理（`cordis.patch.yml` 里 `dsh-plugin-reverse-proxy` 行）：

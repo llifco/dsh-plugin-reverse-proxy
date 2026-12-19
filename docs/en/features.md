@@ -2,6 +2,22 @@
 
 [← Back to home](../../README.en.md) ｜ [Quick start](quickstart.md) ｜ [Features](features.md) ｜ [Commands](commands.md) ｜ [FAQ](faq.md)
 
+## Capabilities at a glance
+
+One settings page holds all **11 capabilities**. Screenshots first, then each feature below explains its default state and where to toggle it; command entry points are in [Commands](commands.md).
+
+1. **Reverse proxy** (on by default) — rewrites Host / Origin headers, tunnels WebSocket 101, streams SSE and large downloads without buffering.
+2. **LAN access switch and port** — listens on `127.0.0.1:8080` by default; Settings, `/lan` and `reproxy-lan` share one state, the port is editable and survives restarts.
+3. **Public access and access key** — the URL becomes `http://<public-ip>:8080/<key>`; missing or wrong keys get a plain 404. One visit sets a 30-day cookie, rotating the key kills old links instantly.
+4. **IPv6 listener** — optionally bind `[::]:<port>` as well; IPv6-first devices connect directly, under the same public-key rules.
+5. **HTTPS (self-signed certificate)** — generate / regenerate / delete the certificate in settings; flipping the switch serves TLS and every address turns `https://` immediately.
+6. **External addresses** — LAN / WAN IPv4+IPv6 URLs built live from the current port, one-click copy.
+7. **Extra port forwarding** — publish up to 12 ports that only listen on `127.0.0.1`; blacklist, 403 page and public-key rules apply to them too.
+8. **Blacklist / whitelist** — device list with model, browser, OS and MAC; blocked devices see a 403 page, whitelist mode only admits listed devices — the two switches are mutually exclusive.
+9. **Phone over ADB** (🧪 experimental) — pair and connect from settings, then let the AI drive the phone.
+10. **Scan guard** — automatically blacklists scanners; same-LAN devices are only logged so you never lock yourself out.
+11. **Token-free login** — version-gated, enabled only when supported: no more copying the random token out of the startup log.
+
 ## What it looks like
 
 **Settings → LAN access** (0.9.0, one page; off by default, flipping it asks for confirmation first).
