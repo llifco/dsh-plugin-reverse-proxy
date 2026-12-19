@@ -29,6 +29,9 @@ Then open **Settings → LAN access**: it listens on loopback only by default, f
 confirm — your phone can connect.
 (You can also install from source: `github:llifco/dsh-plugin-reverse-proxy`, see [Quick start](docs/en/quickstart.md).)
 
+- **Scope**: built for the **Web UI edition** — open `http://<LAN-IP>:8080` in a browser (turn on LAN access first); **desktop / client editions don't need it**, they run locally and connect to `127.0.0.1:3080` directly. Requires DSH **0.2.2-rc.3+**. Details: [Quick start → Scope](docs/en/quickstart.md#scope).
+- **Plugin marketplace**: search `reverse-proxy` in the DSH plugin marketplace to install. The store scanner marks "executes assembled code at runtime" — just four `eval` / `new Function` sites (compat probe + vendored schemastery bundle); the plugin never downloads or remote-loads code. See [FAQ](docs/en/faq.md#why-the-marketplace-marks-executes-assembled-code-at-runtime).
+
 <p align="center">
   <img src="assets/settings-panel.jpg" width="820" alt="Settings · LAN access (main switch / author + sponsor / HTTPS (self-signed certificate) / IPv6 / phone over ADB (experimental))">
 </p>
@@ -39,11 +42,11 @@ confirm — your phone can connect.
 
 | What you need | Open |
 |---|---|
-| 🚀 **Quick start** | [npm / marketplace / source install, first run, scope, port, uninstall / rollback](docs/en/quickstart.md) |
-| 🎛️ **Features** | [All 11 capabilities: reverse proxy, LAN access, public access with key, IPv6, HTTPS (self-signed), external addresses, port forwarding, blacklist / whitelist, phone over ADB, scan guard, token-free login](docs/en/features.md) |
-| ⌨️ **Commands** | [Settings page, `/lan` slash commands, `reproxy-lan` CLI and `reproxy-menu` interactive menu reference](docs/en/commands.md) |
-| ⚙️ **Configuration** | [`cordis.patch.yml` options, state file location and fields, layout, `trustedHosts` note](docs/en/config.md) |
-| ❓ **FAQ / notes** | [Troubleshooting, public-access notes, marketplace scan-flag explanation, uninstall / rollback](docs/en/faq.md) |
+| 🚀 **Quick start** | [Install, first run, scope, uninstall / rollback](docs/en/quickstart.md) |
+| 🎛️ **Features** | [All 11 capabilities: reverse proxy, LAN/public access, HTTPS, IPv6, port forwarding, blacklist, ADB, scan guard…](docs/en/features.md) |
+| ⌨️ **Commands** | [`/lan` slash commands, `reproxy-lan`, `reproxy-menu` reference](docs/en/commands.md) |
+| ⚙️ **Configuration** | [`cordis.patch.yml` options, state file, layout](docs/en/config.md) |
+| ❓ **FAQ / notes** | [Troubleshooting, public-access notes, marketplace scan flag](docs/en/faq.md) |
 
 中文文档：[快速开始](docs/quickstart.md) · [功能介绍](docs/features.md) · [命令使用](docs/commands.md) · [配置](docs/config.md) · [常见问题](docs/faq.md)
 

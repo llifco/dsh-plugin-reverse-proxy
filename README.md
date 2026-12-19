@@ -30,6 +30,9 @@ dsh plugin --profile web add dsh-plugin-reverse-proxy   # 推荐：npm 包，免
 装完打开 **设置 → 局域网访问**：默认只监听本机，点开关 → 确认 → 手机就能进。
 （也可以 `github:llifco/dsh-plugin-reverse-proxy` 从源码装，见 [快速开始](docs/quickstart.md)。）
 
+- **适用范围**：只给 **Web UI 版**用 —— 浏览器打开 `http://<局域网IP>:8080`（需先开「局域网访问」）；**桌面版 / 客户端版不用装**，本机直连 `127.0.0.1:3080` 即可。需要 DSH **0.2.2-rc.3+**。详见 [快速开始 → 适用范围](docs/quickstart.md#适用范围)。
+- **插件市场**：在 DSH 插件市场里搜 `reverse-proxy` 也能装。商场扫描器会标一条「会在运行时执行拼出来的代码」——就是 4 处 `eval` / `new Function`（兼容档位探测 + 官方 schemastery 打包产物），插件不下载代码、也不远程加载；详见 [常见问题](docs/faq.md#关于商场扫描器标的会在运行时执行拼出来的代码)。
+
 <p align="center">
   <img src="assets/settings-panel.jpg" width="820" alt="设置 · 局域网访问（总开关 / 作者与赞助 / HTTPS（自签证书） / IPv6 监听 / 连接手机 ADB（实验性））">
 </p>
@@ -40,11 +43,11 @@ dsh plugin --profile web add dsh-plugin-reverse-proxy   # 推荐：npm 包，免
 
 | 想找什么 | 点这里 |
 |---|---|
-| 🚀 **快速开始** | [npm / 插件市场 / 源码安装、装完怎么用、适用范围、改端口、卸载回退](docs/quickstart.md) |
-| 🎛️ **功能介绍** | [11 项能力：反向代理、局域网访问、公网访问与密钥、IPv6、HTTPS（自签证书）、外部地址、端口转发、黑白名单、手机 ADB、防扫描、免 Token 登录](docs/features.md) |
-| ⌨️ **命令使用** | [设置页、`/lan` 斜杠命令、`reproxy-lan` 终端命令、`reproxy-menu` 交互菜单全对照](docs/commands.md) |
-| ⚙️ **配置** | [`cordis.patch.yml` 配置项、状态文件位置与字段、目录结构、`trustedHosts` 说明](docs/config.md) |
-| ❓ **常见问题 / 说明** | [打不开怎么办、开公网前的注意事项、商场扫描标记说明、卸载回退](docs/faq.md) |
+| 🚀 **快速开始** | [怎么安装、装完怎么用、适用范围、卸载回退](docs/quickstart.md) |
+| 🎛️ **功能介绍** | [11 项能力一览：反向代理、局域网/公网访问、HTTPS、IPv6、端口转发、黑白名单、ADB、防扫描……](docs/features.md) |
+| ⌨️ **命令使用** | [`/lan` 斜杠命令、`reproxy-lan`、`reproxy-menu` 全对照](docs/commands.md) |
+| ⚙️ **配置** | [`cordis.patch.yml` 配置项、状态文件、目录结构](docs/config.md) |
+| ❓ **常见问题 / 说明** | [打不开怎么办、公网注意事项、商场扫描标记](docs/faq.md) |
 
 English docs: [Quick start](docs/en/quickstart.md) · [Features](docs/en/features.md) · [Commands](docs/en/commands.md) · [Configuration](docs/en/config.md) · [FAQ](docs/en/faq.md)
 
