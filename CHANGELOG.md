@@ -7,6 +7,7 @@
 ## 未发布（文档）
 
 - 📚 **README 拆成多页**：仓库首页只保留简介 + 截图 + 文档导航；快速开始（安装 / 装完怎么用 / 适用范围 / 卸载回退）、功能介绍、命令使用、配置、常见问题分别挪到 `docs/*.md`（英文在 `docs/en/*.md`），首页点导航链接直达对应页面。
+- 🌐 **官网**：新建 GitHub Pages 官网 <https://llifco.github.io/dsh-plugin-reverse-proxy/>（中英文，单页落地 + 多页文档）；`site/build.mjs` 从 `docs/*.md`、`docs/en/*.md` 生成静态站到 `_site/`，`.github/workflows/pages.yml` 自动部署，文档改了官网跟着更新。
 
 ---
 

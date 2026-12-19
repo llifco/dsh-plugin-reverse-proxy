@@ -4,7 +4,7 @@
 
 <h1 align="center">dsh-plugin-reverse-proxy</h1>
 
-<p align="center"><a href="README.md">简体中文</a> ｜ English</p>
+<p align="center"><a href="README.md">简体中文</a> ｜ English ｜ <a href="https://llifco.github.io/dsh-plugin-reverse-proxy/en/">Website</a></p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="license"></a>

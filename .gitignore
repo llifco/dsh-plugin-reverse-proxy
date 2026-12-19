@@ -7,3 +7,6 @@ node_modules/
 
 # 根目录打包产物（npm pack 出来的）
 /*.tgz
+
+# 官网构建产物（git hub pages 用）
+_site/

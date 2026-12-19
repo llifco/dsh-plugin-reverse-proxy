@@ -207,7 +207,7 @@ Turn on **Settings → LAN access → Connect phone ADB** and the AI can drive t
 
 1. **① Pair**: click **Auto-discover** (or type the IP and pairing port yourself), enter the 6-digit code, hit **Pair**;
 2. **② Connect**: on the phone's *Wireless debugging* screen copy the port from `IP address & Port` (e.g. `10.0.0.235:45665` → `45665`) into **Connect port** — it is **not** the pairing port — then click **Connect** or press Enter;
-3. Once connected a green **已连接 · <IP>** chip appears next to the button; **移除** disconnects and clears the record. **One phone at a time** — entering another IP reports a conflict.
+3. Once connected a green **已连接 · `<IP>`** chip appears next to the button; **移除** disconnects and clears the record. **One phone at a time** — entering another IP reports a conflict.
 
 **How it fits with everything else**
 
