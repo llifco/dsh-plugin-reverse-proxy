@@ -22,12 +22,11 @@ export async function bridge(req, res, apiHandler, maxRequestBodyBytes = DEFAULT
     return bridgeRequest(req, res, apiHandler, undefined, maxRequestBodyBytes);
 }
 /**
- * 0.2.1 (carrier-neutral-021) bridge: identical to {@link bridge} except the
+ * 0.3.0 (carrier-neutral-030) bridge: identical to {@link bridge} except the
  * admission Peer is threaded into the handler call, replicating the official
- * `bridge(req, res, fetchHandler, admission.peer, maxRequestBodyBytes)` wiring
- * (the peer lands in RPC handler slot 4 and gates exact Fetch routes to
- * owner-principal peers). Generations never cross: the v3 adapter keeps
- * calling {@link bridge}.
+ * `bridge(req, res, fetchHandler, peer, maxRequestBodyBytes)` wiring (the peer
+ * lands in RPC handler slot 4 and gates exact Fetch routes to owner-principal
+ * peers).
  */
 export async function bridgeWithPeer(req, res, apiHandler, peer, maxRequestBodyBytes = DEFAULT_MAX_REQUEST_BODY_BYTES) {
     return bridgeRequest(req, res, apiHandler, peer, maxRequestBodyBytes);
@@ -49,6 +48,9 @@ async function bridgeRequest(req, res, apiHandler, peer, maxRequestBodyBytes) {
     const method = req.method ?? 'GET';
     const headers = Object.fromEntries(Object.entries(req.headers).filter(([, value]) => typeof value === 'string'));
     const bodyMode = apiHandler.requestBodyMode?.({ method, url }) ?? 'buffered';
+    // 对齐官方 0.3.0 bridge：GET/HEAD 即便路由声明 streaming 也按空 body 发。
+    const upperMethod = method.toUpperCase();
+    const streamingBody = bodyMode === 'streaming' && upperMethod !== 'GET' && upperMethod !== 'HEAD';
     let request;
     if (bodyMode === 'buffered') {
         const declaredLength = req.headers['content-length'];
@@ -78,7 +80,7 @@ async function bridgeRequest(req, res, apiHandler, peer, maxRequestBodyBytes) {
             signal: abort.signal,
         });
     }
-    else {
+    else if (streamingBody) {
         request = new Request(url, {
             method,
             headers,
@@ -87,8 +89,15 @@ async function bridgeRequest(req, res, apiHandler, peer, maxRequestBodyBytes) {
             duplex: 'half',
         });
     }
+    else {
+        request = new Request(url, {
+            method,
+            headers,
+            signal: abort.signal,
+        });
+    }
     const response = await apiHandler.fetch(request, peer);
-    const requestUnread = bodyMode === 'streaming' && !req.readableEnded;
+    const requestUnread = streamingBody && !req.readableEnded;
     const responseHeaders = Object.fromEntries(response.headers.entries());
     res.writeHead(response.status, requestUnread
         ? { ...responseHeaders, connection: 'close' }
@@ -104,7 +113,9 @@ async function bridgeRequest(req, res, apiHandler, peer, maxRequestBodyBytes) {
         // instead of buffering unboundedly (slow or suspended consumers). 'close' also
         // resolves so a mid-wait disconnect can't park this loop forever; the close
         // handler above aborts the handler stream, which then ends the iteration.
-        if (!res.write(chunk)) {
+        if (abort.signal.aborted)
+            continue;
+        if (!res.write(chunk) && !res.destroyed) {
             await new Promise((resolve) => {
                 const done = () => {
                     res.off('drain', done);

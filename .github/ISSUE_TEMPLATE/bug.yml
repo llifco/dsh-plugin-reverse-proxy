@@ -12,7 +12,7 @@ body:
     attributes:
       label: DSH 版本 / DSH version
       description: 后台右下角或 `dsh --version`
-      placeholder: 0.2.2-rc.3
+      placeholder: 0.3.0-rc.4
     validations: { required: true }
   - type: input
     id: plugin-version

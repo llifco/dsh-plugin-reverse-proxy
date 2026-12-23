@@ -13,7 +13,7 @@
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/releases/latest"><img src="https://img.shields.io/github/v/release/llifco/dsh-plugin-reverse-proxy?label=release" alt="release"></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="dependencies">
   <img src="https://img.shields.io/badge/build-none-brightgreen.svg" alt="build">
-  <a href="docs/quickstart.md#适用范围"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.1~rc.5-blueviolet.svg" alt="dsh"></a>
+  <a href="docs/quickstart.md#适用范围"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blueviolet.svg" alt="dsh"></a>
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/actions"><img src="https://img.shields.io/github/actions/workflow/status/llifco/dsh-plugin-reverse-proxy/publish.yml?label=publish" alt="publish"></a>
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/stargazers"><img src="https://img.shields.io/github/stars/llifco/dsh-plugin-reverse-proxy" alt="stars"></a>
   <a href="#%E4%BA%A4%E6%B5%81%E7%BE%A4"><img src="https://img.shields.io/badge/QQ%E7%BE%A4-1065464637-12B7F5.svg" alt="QQ 群"></a>
@@ -30,7 +30,7 @@ dsh plugin --profile web add dsh-plugin-reverse-proxy   # 推荐：npm 包，免
 装完打开 **设置 → 局域网访问**：默认只监听本机，点开关 → 确认 → 手机就能进。
 （也可以 `github:llifco/dsh-plugin-reverse-proxy` 从源码装，见 [快速开始](docs/quickstart.md)。）
 
-- **适用范围**：只给 **Web UI 版**用 —— 浏览器打开 `http://<局域网IP>:8080`（需先开「局域网访问」）；**桌面版 / 客户端版不用装**，本机直连 `127.0.0.1:3080` 即可。需要 DSH **0.2.2-rc.3+**。详见 [快速开始 → 适用范围](docs/quickstart.md#适用范围)。
+- **适用范围**：只给 **Web UI 版**用 —— 浏览器打开 `http://<局域网IP>:8080`（需先开「局域网访问」）；**桌面版 / 客户端版不用装**，本机直连 `127.0.0.1:3080` 即可。需要 DSH **0.3.0-rc.4+**（1.5.0 起不再支持 0.2.x）。详见 [快速开始 → 适用范围](docs/quickstart.md#适用范围)。
 - **插件市场**：在 DSH 插件市场里搜 `reverse-proxy` 也能装。商场扫描器会标一条「会在运行时执行拼出来的代码」——就是 4 处 `eval` / `new Function`（兼容档位探测 + 官方 schemastery 打包产物），插件不下载代码、也不远程加载；详见 [常见问题](docs/faq.md#关于商场扫描器标的会在运行时执行拼出来的代码)。
 
 <p align="center">

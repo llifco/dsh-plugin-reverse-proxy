@@ -38,6 +38,10 @@ for (const pair of COMPATIBILITY_PROFILES.find((p) => p.status === 'active').pai
   }
 }
 // 未适配的版本必须解析为 undefined（fail-closed，而不是误命中）
+// 0.2.x 适配已取消：0.2.2 任一小版本都不再命中；未适配的新版本也一律休眠。
 assert.equal(resolveActiveCompatibilityProfile('0.2.2-rc.6', '0.2.2-rc.6', 'web'), undefined);
+assert.equal(resolveActiveCompatibilityProfile('0.2.2-rc.5', '0.2.2-rc.5', 'web'), undefined);
+assert.equal(resolveActiveCompatibilityProfile('0.2.2-rc.3', '0.2.2-rc.3', 'web'), undefined);
+assert.equal(resolveActiveCompatibilityProfile('0.3.0-rc.5', '0.3.0-rc.5', 'web'), undefined);
 
 console.log(`gate smoke ok: ${GATE_VERSIONS.join(', ')}`);

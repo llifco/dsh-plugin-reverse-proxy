@@ -19,7 +19,7 @@
 
 | 位置 | 代码 | 来源 |
 |---|---|---|
-| `vendor/skip/gate.js:125` | `new Function('ctx', 'expr', 'with (ctx) { return eval(expr) }')(ctx, GATE_PROBE_EXPRESSION)` | 本插件自己的兼容档位探测：`cordis.patch.yml` 里 `disabled:` 是表达式字符串，判断它该命中哪一档只能在运行时求值，语义与 DSH 自己的 loader 相同 |
+| `vendor/skip/gate.js:119` | `new Function('ctx', 'expr', 'with (ctx) { return eval(expr) }')(ctx, GATE_PROBE_EXPRESSION)` | 本插件自己的兼容档位探测：`cordis.patch.yml` 里 `disabled:` 是表达式字符串，判断它该命中哪一档只能在运行时求值，语义与 DSH 自己的 loader 相同 |
 | `vendor/skip/client.js:5654` | `new Function("return " + schema.callback)()` | DSH 官方 schemastery 的打包产物，整套 vendor 进来的官方 client bundle |
 | `vendor/skip/client.js:12138` | 同上 | 同上 |
 | `vendor/skip/client.js:13639` | 同上 | 同上 |

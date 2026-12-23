@@ -1,9 +1,9 @@
 /**
  * Compatibility generation for the DSH BrowserAuth replacement.
  *
- * 只适配 DSH 最新版（runtime/connection 成对精确匹配）。旧版（0.1.2 / 0.1.5 /
- * 0.1.7–0.2.0 / 0.2.1–0.2.2 早期 rc）的适配器与客户端工厂已删除：命中不了就是
- * 休眠，插件不报错、官方 connection 原样保留。
+ * 只适配 DSH 最新版（runtime/connection 成对精确匹配）。旧版（0.1.x / 0.2.x）
+ * 的适配器与客户端工厂已删除：命中不了就是休眠，插件不报错、官方 connection
+ * 原样保留。0.2.x 已取消适配，当前唯一 active pair 为 0.3.0-rc.4。
  *
  * 升级 DSH 后插件「静默失效」时，来这里只改 pairs（版本号成对加一行）即可。
  */
@@ -11,12 +11,10 @@ export const COMPATIBILITY_PROFILES = [
     {
         id: 'carrier-neutral-v4',
         pairs: [
-            { runtime: '0.2.2-rc.3', connection: '0.2.2-rc.3' },
-            { runtime: '0.2.2-rc.4', connection: '0.2.2-rc.4' },
-            { runtime: '0.2.2-rc.5', connection: '0.2.2-rc.5' },
+            { runtime: '0.3.0-rc.4', connection: '0.3.0-rc.4' },
         ],
-        hostAdapter: 'carrier-neutral-021',
-        clientVariant: 'rc21',
+        hostAdapter: 'carrier-neutral-030',
+        clientVariant: 'rc30',
         requiresRecoveryGlobal: true,
         browserAuthSemantics: 'mount-preserving',
         hostProfiles: ['web'],

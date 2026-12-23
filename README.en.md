@@ -13,7 +13,7 @@
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/releases/latest"><img src="https://img.shields.io/github/v/release/llifco/dsh-plugin-reverse-proxy?label=release" alt="release"></a>
   <img src="https://img.shields.io/badge/dependencies-0-brightgreen.svg" alt="dependencies">
   <img src="https://img.shields.io/badge/build-none-brightgreen.svg" alt="build">
-  <a href="docs/en/quickstart.md#scope"><img src="https://img.shields.io/badge/dsh-0.2.2--rc.1~rc.5-blueviolet.svg" alt="dsh"></a>
+  <a href="docs/en/quickstart.md#scope"><img src="https://img.shields.io/badge/dsh-0.3.0--rc.4-blueviolet.svg" alt="dsh"></a>
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/actions"><img src="https://img.shields.io/github/actions/workflow/status/llifco/dsh-plugin-reverse-proxy/publish.yml?label=publish" alt="publish"></a>
   <a href="https://github.com/llifco/dsh-plugin-reverse-proxy/stargazers"><img src="https://img.shields.io/github/stars/llifco/dsh-plugin-reverse-proxy" alt="stars"></a>
   <a href="#community"><img src="https://img.shields.io/badge/QQ%20group-1065464637-12B7F5.svg" alt="QQ group"></a>
@@ -29,7 +29,7 @@ Then open **Settings → LAN access**: it listens on loopback only by default, f
 confirm — your phone can connect.
 (You can also install from source: `github:llifco/dsh-plugin-reverse-proxy`, see [Quick start](docs/en/quickstart.md).)
 
-- **Scope**: built for the **Web UI edition** — open `http://<LAN-IP>:8080` in a browser (turn on LAN access first); **desktop / client editions don't need it**, they run locally and connect to `127.0.0.1:3080` directly. Requires DSH **0.2.2-rc.3+**. Details: [Quick start → Scope](docs/en/quickstart.md#scope).
+- **Scope**: built for the **Web UI edition** — open `http://<LAN-IP>:8080` in a browser (turn on LAN access first); **desktop / client editions don't need it**, they run locally and connect to `127.0.0.1:3080` directly. Requires DSH **0.3.0-rc.4+** (0.2.x is no longer supported since 1.5.0). Details: [Quick start → Scope](docs/en/quickstart.md#scope).
 - **Plugin marketplace**: search `reverse-proxy` in the DSH plugin marketplace to install. The store scanner marks "executes assembled code at runtime" — just four `eval` / `new Function` sites (compat probe + vendored schemastery bundle); the plugin never downloads or remote-loads code. See [FAQ](docs/en/faq.md#why-the-marketplace-marks-executes-assembled-code-at-runtime).
 
 <p align="center">

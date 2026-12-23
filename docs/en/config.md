@@ -30,9 +30,9 @@ dsh-plugin-reverse-proxy/
 ├── assets/logo.jpg           # repo avatar
 ├── vendor/skip/              # token-free implementation (MIT, from dsh-skip-browser-auth)
 │   ├── host.js  gate.js  compatibility.js
-│   ├── trust-fence.js  trusted-auth.js  bridge.js
+│   ├── trust-fence.js  bridge.js
 │   ├── connection-runtime.js
-│   ├── adapters/             # carrier-neutral / -017 / -021
+│   ├── adapters/             # carrier-neutral-030 (DSH 0.3.0)
 │   └── client.js             # prebuilt browser bundle
 ├── dist/*.tgz                # packaged builds (offline install)
 ├── CHANGELOG.md

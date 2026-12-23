@@ -278,7 +278,7 @@ Replaces the official `@deepseek-ai/dsh-client-connection` provider and skips Br
   otherwise it sleeps and the official connection row stays as-is
 - **no patching of DSH itself**: only the official plugin patch mechanism is used; remove or
   disable the plugin and everything is back
-- covered: `0.1.2-rc.1` `0.1.5-rc.1/rc.2` `0.1.7-rc.1/rc.2` `0.2.0-rc.1/rc.2` `0.2.1-rc.1~rc.5` `0.2.2-rc.1/rc.2/rc.3/rc.4/rc.5`
+- covered: `0.3.0-rc.4` (0.2.x support was dropped in 1.5.0; old adapters removed)
 
 > Based on and partly inlined from [`@iasiv5/dsh-skip-browser-auth`](https://github.com/iasiv5/dsh-skip-browser-auth) (MIT),
 > kept under `vendor/skip/` with its LICENSE and NOTICE.

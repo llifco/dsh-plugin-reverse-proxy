@@ -1,18 +1,17 @@
 /**
  * dsh-plugin-reverse-proxy host half：trusted-network Connection Replacement。
  *
- * 只适配 DSH 最新版（carrier-neutral-021 adapter）；旧版适配器已删除。公共 apply
- * 只负责 profile/backstop、信任配置、生命周期和固定 warning；版本差异藏在
- * adapter 与 runtime connection loader。
+ * 只适配 DSH 最新版（0.3.0-rc.4，carrier-neutral-030 adapter）；0.2.x 及更早
+ * 适配器已删除。公共 apply 只负责 profile/backstop、信任配置、生命周期和固定
+ * warning；版本差异藏在 adapter 与 runtime connection loader。
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { CONNECTION_PACKAGE, DESKTOP_HOST_PACKAGE, detectHostProfile, GATE_ANCHOR_PACKAGES, GATE_VERSIONS, isActiveCompatibilityProfileId, resolveActiveCompatibilityProfile, } from './gate.js';
 import { COMPATIBILITY_PROFILES } from './compatibility.js';
 import { loadRuntimeConnectionModule } from './connection-runtime.js';
-import { createCarrierNeutral021Runtime } from './adapters/carrier-neutral-021.js';
+import { createCarrierNeutral030Runtime } from './adapters/carrier-neutral-030.js';
 import { assertTrustedAuthority } from './trust-fence.js';
-import { createTrustedAuth } from './trusted-auth.js';
 import { DEFAULT_MAX_REQUEST_BODY_BYTES } from './bridge.js';
 /** Stable Cordis plugin name. */
 export const name = 'dsh-plugin-reverse-proxy';
@@ -146,8 +145,8 @@ function installBrowserGlobals(ctx, profile) {
     });
 }
 function createHostRuntime(profile, input) {
-    if (profile.hostAdapter === 'carrier-neutral-021') {
-        return createCarrierNeutral021Runtime(input);
+    if (profile.hostAdapter === 'carrier-neutral-030') {
+        return createCarrierNeutral030Runtime(input);
     }
     throw new Error('dsh-plugin-reverse-proxy: unsupported host adapter ' + String(profile.hostAdapter));
 }
@@ -177,17 +176,17 @@ export async function apply(ctx, config) {
     assertImageBodyCapacity(ctx, maxRequestBodyBytes);
     const profile = assertGateBackstop(ctx, config?.compatibilityProfile) ?? directProfile(config?.compatibilityProfile);
     const module = await loadRuntimeConnectionModule(ctx);
-    const auth = createTrustedAuth(trustedHosts, profile.browserAuthSemantics);
+    // carrier-neutral-030 不再消费 BrowserAuth 第三参（认证走 connection.authentication）。
     const runtime = createHostRuntime(profile, {
         ctx,
         module,
         trustedHosts,
-        auth,
         maxRequestBodyBytes,
         profileId: profile.id,
     });
     ctx.effect(() => ctx.webServer.register(runtime.route), `dsh-plugin-reverse-proxy: ${runtime.adapterId} ${runtime.route.path} route`);
-    // 代际附加路由（官方 apply 注册顺序照抄）：0.2.1 的 /connect exact 通道。
+    // adapter 附加路由：0.3.0 的 /connect 由 host-authentication-token 负责，
+    // 当前 adapter 不返回附加路由；保留这个钩子给未来的代际。
     for (const additionalRoute of runtime.additionalRoutes ?? []) {
         ctx.effect(() => ctx.webServer.register(additionalRoute), `dsh-plugin-reverse-proxy: ${runtime.adapterId} ${additionalRoute.path} route`);
     }

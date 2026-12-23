@@ -293,7 +293,7 @@ reproxy-lan scan log
 - **web-only**：desktop 宿主一律休眠（多进程树判别），官方行为不受影响
 - **精确版本白名单**：runtime 与 connection 包必须成对命中已知版本，否则自动休眠、官方 connection 原样保留
 - **不改 DSH 本体**：只通过官方插件 patch 机制替换那一行，卸载/禁用即完全恢复
-- 当前覆盖：`0.1.2-rc.1` `0.1.5-rc.1/rc.2` `0.1.7-rc.1/rc.2` `0.2.0-rc.1/rc.2` `0.2.1-rc.1~rc.5` `0.2.2-rc.1/rc.2/rc.3/rc.4/rc.5`
+- 当前覆盖：`0.3.0-rc.4`（1.5.0 起取消了对 0.2.x 的适配，旧 adapter 已删除）
 
 > 这部分参考并内联自 [`@iasiv5/dsh-skip-browser-auth`](https://github.com/iasiv5/dsh-skip-browser-auth)（MIT），
 > 在 `vendor/skip/` 下，保留其 LICENSE 与 NOTICE。

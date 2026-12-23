@@ -24,7 +24,7 @@
 （默认 `~/.dsh/plugin-reverse-proxy/lan-access.json`，权限 600）。改这个文件也会被插件立刻读到，
 但更推荐用设置页、`/lan` 命令或 `reproxy-lan` 脚本改 —— 它们会顺手校验并广播。
 
-免 Token 登录（`dsh-plugin-reverse-proxy-trusted-connection*` 行）的 `trustedHosts`
+免 Token 登录（`dsh-plugin-reverse-proxy-trusted-connection-030` 行）的 `trustedHosts`
 由 DSH 的 Web 运行时配置自动注入，一般不用手改。
 
 ## 目录结构
@@ -37,9 +37,9 @@ dsh-plugin-reverse-proxy/
 ├── assets/logo.jpg           # 仓库头像
 ├── vendor/skip/              # 免 Token 登录实现（MIT，来自 dsh-skip-browser-auth）
 │   ├── host.js  gate.js  compatibility.js
-│   ├── trust-fence.js  trusted-auth.js  bridge.js
+│   ├── trust-fence.js  bridge.js
 │   ├── connection-runtime.js
-│   ├── adapters/             # carrier-neutral / -017 / -021
+│   ├── adapters/             # carrier-neutral-030（DSH 0.3.0）
 │   └── client.js             # 浏览器端 bundle（已注入）
 ├── dist/*.tgz                # 打包产物（离线安装用）
 ├── CHANGELOG.md

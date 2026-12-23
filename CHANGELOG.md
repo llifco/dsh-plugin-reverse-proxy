@@ -4,6 +4,16 @@
 
 ---
 
+## 1.5.0（2026-12-23）
+
+### 更新内容
+
+- 🔌 **适配 DSH 0.3.0-rc.4**：新增 `carrier-neutral-030` host adapter，按 0.3.0 连接协议重写免登录替换（`ConnectionAuthentication` 服务 + `HostConnectionService(ctx, trustedHosts)` + 路由 handler 的 `peer` 参数 + `connection/request` waterfall）。
+- 🌐 **客户端连接 bundle 升级**：`vendor/skip/client.js` 内嵌的官方连接客户端换成 0.3.0-rc.4 版本，兼容 `apply(ctx, config)` 同步配置（`config.recovery.get()`）与 `__DSH_CONNECTION_RECOVERY__` 兜底。
+- 🧹 **取消对 0.2.x 的适配**：删除旧 adapter（`carrier-neutral-021`）、`trusted-auth.js`、`multi-peer.js`；`cordis.patch.yml` 移除退役的 `webRuntime` 行；`engines.dsh` 改为 `>=0.3.0-rc.4`，文档徽章/快速开始/功能覆盖/官网文案同步更新。
+
+---
+
 ## 未发布（文档）
 
 - 📚 **README 拆成多页**：仓库首页只保留简介 + 截图 + 文档导航；快速开始（安装 / 装完怎么用 / 适用范围 / 卸载回退）、功能介绍、命令使用、配置、常见问题分别挪到 `docs/*.md`（英文在 `docs/en/*.md`），首页点导航链接直达对应页面。

@@ -352,7 +352,7 @@ function landingBody(lang) {
       ['11', en ? 'capabilities' : '项能力'],
       ['1', en ? 'command to install' : '条命令安装'],
       ['MIT', en ? 'open-source license' : '开源许可'],
-      ['0.2.2-rc.3+', 'DSH'],
+      ['0.3.0-rc.4', 'DSH'],
     ],
     featuresKicker: en ? 'What it does' : '能做什么',
     featuresTitle: en ? 'Everything in one settings page' : '所有设置，一页搞定',
@@ -408,8 +408,8 @@ function landingBody(lang) {
       ? 'Not needed and not recommended. The desktop app runs locally and connects to <code>127.0.0.1:3080</code> directly — no reverse proxy, no token-free login, no public access.'
       : '用不上，也不建议用。桌面版本机直连 <code>127.0.0.1:3080</code> 即可，不需要反代，也不需要跳过认证。',
     scopeVersion: en
-      ? '<strong>Host requirement:</strong> DeepSeek Harness <code>0.2.2-rc.3</code> or newer (<code>engines.dsh</code>). Support for older DSH versions was dropped in 1.0.0 (legacy adapters removed) — upgrade DSH first; older plugin versions are still available from npm (0.13.0 or earlier).'
-      : '<strong>宿主要求：</strong>DeepSeek Harness <code>0.2.2-rc.3</code> 及以上（<code>engines.dsh</code>）。1.0.0 起取消了对旧版 DSH 的适配（旧 adapter 已删除），还在用更早的 DSH 请先升级；老版本插件仍可从 npm 装 0.13.0 或更早。',
+      ? '<strong>Host requirement:</strong> DeepSeek Harness <code>0.3.0-rc.4</code> (<code>engines.dsh: >=0.3.0-rc.4</code>). Since 1.5.0 only DSH 0.3.0-rc.4 is supported — support for 0.2.x was dropped (old adapters removed); older plugin versions (1.4.0 and earlier) remain on npm.'
+      : '<strong>宿主要求：</strong>DeepSeek Harness <code>0.3.0-rc.4</code>（<code>engines.dsh: >=0.3.0-rc.4</code>）。1.5.0 起只适配 0.3.0-rc.4，取消了对 0.2.x 的适配（旧 adapter 已删除）；老版本插件仍可从 npm 装 1.4.0 或更早。',
     marketKicker: en ? 'Plugin marketplace' : '插件市场',
     marketTitle: en ? 'Search reverse-proxy in the plugin marketplace' : '插件市场里搜 reverse-proxy 就能装',
     marketLead: en
@@ -440,14 +440,14 @@ function landingBody(lang) {
     faqTitle: en ? 'Quick answers' : '几个常被问到的',
     faq: en
       ? [
-          ['Which DSH version do I need?', 'DeepSeek Harness <code>0.2.2-rc.3</code> or newer (Web UI edition). The desktop/client edition does not need this plugin — it runs locally anyway.'],
+          ['Which DSH version do I need?', 'DeepSeek Harness <code>0.3.0-rc.4</code> (Web UI edition). The desktop/client edition does not need this plugin — it runs locally anyway.'],
           ['My phone cannot open the page', 'Make sure LAN access is switched on, the IP and port in the URL are correct, and the phone is on the same network. More cases are in the <a href="faq.html">FAQ</a>.'],
           ['Is public access safe?', 'The URL must carry the access key; missing or wrong keys only get a 404. The key is the only credential, so keep it private, and turn on HTTPS (self-signed) for public exposure.'],
           ['Browser warns the certificate is not trusted', 'Tap "continue" / "Advanced → Proceed". Self-signed certificates are fine for LAN; public access is where HTTPS matters.'],
           ['Why does the marketplace mark it "executes assembled code at runtime"?', 'A static scan flags four <code>eval</code> / <code>new Function</code> sites — the plugin\'s own compatibility probe and the vendored official schemastery bundle. The plugin never downloads or remote-loads code; see <a href="faq.html#why-the-marketplace-marks-executes-assembled-code-at-runtime">the FAQ</a> for the full breakdown.'],
         ]
       : [
-          ['需要什么版本的 DSH？', 'DeepSeek Harness <code>0.2.2-rc.3</code> 及以上（Web UI 版）；桌面版 / 客户端版本来就在本机跑，用不上这个插件。'],
+          ['需要什么版本的 DSH？', 'DeepSeek Harness <code>0.3.0-rc.4</code>（Web UI 版）；桌面版 / 客户端版本来就在本机跑，用不上这个插件。'],
           ['手机打不开？', '先确认已打开「局域网访问」、地址里的 IP 和端口正确、手机和电脑在同一网段；其他情况见 <a href="faq.html">常见问题</a>。'],
           ['公网访问安全吗？', '地址里必须带访问密钥，没带或带错只有 404；密钥是唯一凭证，别外传。公网环境建议搭配 HTTPS（自签证书）打开。'],
           ['浏览器提示证书不可信？', '点「继续 / 高级 → 继续访问」即可；自签证书局域网没必要开，公网环境建议开启。'],
