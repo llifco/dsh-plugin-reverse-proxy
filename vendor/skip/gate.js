@@ -66,7 +66,7 @@
  * docs/COMPATIBILITY.md §7.4/§7.6）。Node 侧镜像见 detectHostProfile；
  * 语义、事故记录与解冻条件见 docs/COMPATIBILITY.md §7。
  */
-import { CARRIER_NEUTRAL_V4_PROFILE_ID, GATE_PROFILE_TABLE, } from './compatibility.js';
+import { ACTIVE_COMPATIBILITY_PROFILE_IDS, CARRIER_NEUTRAL_V4_PROFILE_ID, GATE_PROFILE_TABLE, } from './compatibility.js';
 export { ACTIVE_COMPATIBILITY_PROFILE_IDS, COMPATIBILITY_PROFILES, GATE_VERSION, GATE_VERSIONS, isActiveCompatibilityProfileId, resolveActiveCompatibilityProfile, resolveCompatibilityProfile, } from './compatibility.js';
 export const CONNECTION_PACKAGE = '@deepseek-ai/dsh-client-connection';
 /** 宿主 runtime 本体包：探针的第一锚点，版本即宿主 dsh 版本。 */

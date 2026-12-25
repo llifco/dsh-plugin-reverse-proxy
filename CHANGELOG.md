@@ -4,6 +4,14 @@
 
 ---
 
+## 1.5.1（2026-12-25）
+
+### 修复
+
+- 🐛 **修复 1.5.0 在 DSH 0.3.0-rc.4 上启动失败**：`vendor/skip/gate.js` 使用了 `ACTIVE_COMPATIBILITY_PROFILE_IDS`，但只 re-export 没有 import，加载时抛 `ReferenceError`，导致 `connection` 服务一直 pending、WebUI 和反向代理返回 404、不打印后台地址。现已补上对该常量的 import。
+
+---
+
 ## 1.5.0（2026-12-23）
 
 ### 更新内容
