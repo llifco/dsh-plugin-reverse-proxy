@@ -19,6 +19,14 @@
   <a href="#community"><img src="https://img.shields.io/badge/QQ%20group-1065464637-12B7F5.svg" alt="QQ group"></a>
 </p>
 
+> **⚠️ Project status: updates paused**
+>
+> The developer's server is down, so this project is temporarily not receiving updates.
+> Version 1.5.1 remains available; if circumstances allow, the developer hopes to return
+> and continue updating it.
+>
+> See you around.
+
 > One command and any device on your LAN — phone, tablet, another laptop — can open your DSH web UI,
 > **without copying the random token out of the startup log**.
 ```bash
